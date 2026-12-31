@@ -3,235 +3,598 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>FP&A Job Radar — 31 Dec 2026, 10:43 AM</title>
+<title>FP&amp;A Career Radar — Command Center</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
 <style>
+  /* Crisp Light Multi-Color SaaS Theme */
   :root {
-    --bg: #0f172a;
-    --card: #1e293b;
-    --border: #334155;
-    --text: #f8fafc;
-    --muted: #94a3b8;
-    --accent: #38bdf8;
-    --tier1: #10b981;
-    --tier2: #f59e0b;
-    --danger: #ef4444;
+    --bg: #f4f6fb;
+    --surface: #ffffff;
+    --card: #f8fafc;
+    --border: #e2e8f0;
+    --text: #0f172a;
+    --muted: #64748b;
+    --accent: #4f46e5;
+    --accent-soft: #eef2ff;
+    --tier1: #059669;
+    --tier1-bg: #d1fae5;
+    --tier2: #d97706;
+    --tier2-bg: #fef3c7;
+    --followup: #db2777;
+    --followup-bg: #fce7f3;
+    --blue: #0284c7;
+    --violet: #7c3aed;
+    --danger: #dc2626;
+    --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    --shadow-hover: 0 8px 20px rgba(79, 70, 229, 0.12);
+    --radius: 14px;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
     background: var(--bg);
     color: var(--text);
-    padding: 16px;
-    max-width: 820px;
-    margin: 0 auto;
+    line-height: 1.45;
   }
-  header {
+  .app {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 20px 16px 60px;
+  }
+
+  /* Header */
+  .topbar {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 14px;
-    gap: 10px;
-  }
-  h1 { font-size: 1.35rem; margin-bottom: 3px; }
-  .subtitle { color: var(--muted); font-size: 0.8rem; }
-  .sync-badge {
-    font-size: 0.72rem;
-    font-weight: 600;
-    padding: 5px 10px;
-    border-radius: 999px;
-    background: rgba(16,185,129,0.15);
-    color: var(--tier1);
-    white-space: nowrap;
-  }
-  .sync-badge.err {
-    background: rgba(239,68,68,0.18);
-    color: var(--danger);
-  }
-  .stats {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 8px;
-    margin: 14px 0;
-  }
-  .stat {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 10px 6px;
-    text-align: center;
-  }
-  .stat .num { font-size: 1.2rem; font-weight: 700; }
-  .stat .lbl { font-size: 0.68rem; color: var(--muted); margin-top: 2px; }
-  .controls {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    margin-bottom: 16px;
-  }
-  input[type="text"] {
-    width: 100%;
-    padding: 11px 14px;
-    border-radius: 10px;
-    border: 1px solid var(--border);
-    background: var(--card);
-    color: var(--text);
-    font-size: 0.95rem;
-    outline: none;
-  }
-  .pills {
-    display: flex;
-    gap: 8px;
     flex-wrap: wrap;
+    gap: 12px;
+    padding: 16px 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    margin-bottom: 18px;
   }
-  .pill {
+  .brand h1 {
+    font-size: 1.4rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    background: linear-gradient(90deg, #4f46e5, #0284c7, #059669);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .brand .sub {
+    font-size: 0.82rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .sync-badge {
+    font-size: 0.74rem;
+    font-weight: 700;
     padding: 6px 12px;
     border-radius: 999px;
-    border: 1px solid var(--border);
+    background: var(--tier1-bg);
+    color: var(--tier1);
+    border: 1px solid #a7f3d0;
+  }
+  .sync-badge.err {
+    background: #fee2e2;
+    color: var(--danger);
+    border-color: #fecaca;
+  }
+  .btn-ghost {
     background: var(--card);
-    color: var(--muted);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 7px 13px;
+    border-radius: 9px;
     font-size: 0.78rem;
     font-weight: 600;
     cursor: pointer;
+    transition: all 0.15s;
   }
-  .pill.active {
-    background: var(--accent);
-    color: #0f172a;
-    border-color: var(--accent);
+  .btn-ghost:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+
+  /* Multi-Color KPI Grid */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+    margin-bottom: 18px;
   }
-  .card {
+  .kpi {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    box-shadow: var(--shadow);
+    border-top: 4px solid var(--accent);
+  }
+  .kpi.k-t1 { border-top-color: #10b981; }
+  .kpi.k-saved { border-top-color: #f59e0b; }
+  .kpi.k-applied { border-top-color: #0ea5e9; }
+  .kpi.k-due { border-top-color: #ec4899; }
+  .kpi .lbl { font-size: 0.72rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+  .kpi .val { font-size: 1.65rem; font-weight: 800; margin-top: 4px; color: var(--text); }
+  .kpi .hint { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+
+  /* Charts */
+  .charts-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.6fr 1.2fr;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .chart-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 15px;
+    height: 228px;
+    display: flex;
+    flex-direction: column;
+    box-shadow: var(--shadow);
+  }
+  .chart-title {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 10px;
+  }
+  .chart-wrap {
+    flex: 1;
+    position: relative;
+    min-height: 0;
+  }
+
+  /* Toolbar */
+  .toolbar {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 13px;
+    margin-bottom: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    box-shadow: var(--shadow);
+  }
+  .toolbar-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .search-input {
+    flex: 1;
+    min-width: 200px;
     background: var(--card);
     border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 14px;
-    margin-bottom: 12px;
+    color: var(--text);
+    padding: 9px 13px;
+    border-radius: 9px;
+    font-size: 0.88rem;
+    outline: none;
   }
-  .card.is-applied { border-color: rgba(16,185,129,0.55); opacity: 0.85; }
-  .card.is-skip { opacity: 0.45; }
-  .card-top {
+  .search-input:focus { border-color: var(--accent); background: #fff; box-shadow: 0 0 0 3px rgba(79,70,229,0.12); }
+  select.ctrl {
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 8px 10px;
+    border-radius: 9px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    outline: none;
+    cursor: pointer;
+  }
+  select.ctrl:focus { border-color: var(--accent); }
+  .pills { display: flex; gap: 6px; flex-wrap: wrap; flex: 1; }
+  .pill {
+    padding: 6px 13px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--muted);
+    font-size: 0.76rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .pill:hover { border-color: var(--accent); color: var(--accent); }
+  .pill.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+  .view-switch {
     display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 10px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 3px;
+    gap: 2px;
   }
-  .title { font-size: 1.0rem; font-weight: 700; line-height: 1.3; }
-  .company { color: var(--accent); font-size: 0.88rem; font-weight: 600; margin-top: 2px; }
-  .badge {
+  .vbtn {
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    padding: 5px 11px;
+    border-radius: 6px;
+    font-size: 0.76rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .vbtn.active {
+    background: #fff;
+    color: var(--accent);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  }
+
+  /* Color-Coded Source Badges */
+  .src-badge {
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 6px;
+    white-space: nowrap;
+  }
+  .src-linkedin { background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; }
+  .src-naukri { background: #dbeafe; color: #1d4ed8; border: 1px solid #bfdbfe; }
+  .src-indeed { background: #ede9fe; color: #6d28d9; border: 1px solid #ddd6fe; }
+  .src-glassdoor { background: #d1fae5; color: #047857; border: 1px solid #a7f3d0; }
+  .src-startup { background: #fce7f3; color: #be185d; border: 1px solid #fbcfe8; }
+  .src-career { background: #fef3c7; color: #b45309; border: 1px solid #fde68a; }
+
+  /* Cards View */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 13px;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    cursor: pointer;
+    box-shadow: var(--shadow);
+    transition: border-color 0.15s, transform 0.15s, box-shadow 0.15s;
+  }
+  .card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: var(--shadow-hover); }
+  .card.is-followup { border-color: #f472b6; border-width: 1.5px; }
+  .card.is-skip { opacity: 0.52; }
+  .card-top { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
+  .job-title { font-size: 0.99rem; font-weight: 700; line-height: 1.3; color: var(--text); }
+  .job-co { color: var(--accent); font-size: 0.86rem; font-weight: 600; margin-top: 2px; }
+  .score-pill {
     padding: 4px 10px;
     border-radius: 8px;
     font-size: 0.76rem;
-    font-weight: 700;
+    font-weight: 800;
     white-space: nowrap;
   }
-  .b-t1 { background: rgba(16,185,129,0.18); color: var(--tier1); }
-  .b-t2 { background: rgba(245,158,11,0.18); color: var(--tier2); }
-  .meta {
+  .s-t1 { background: var(--tier1-bg); color: var(--tier1); }
+  .s-t2 { background: var(--tier2-bg); color: var(--tier2); }
+  .meta { font-size: 0.75rem; color: var(--muted); }
+  .summary { font-size: 0.84rem; color: #334155; }
+  .tag-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .tag {
+    font-size: 0.68rem;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: var(--card);
     color: var(--muted);
-    font-size: 0.76rem;
-    margin: 7px 0;
+    border: 1px solid var(--border);
   }
-  .summary {
-    font-size: 0.86rem;
-    line-height: 1.4;
-    margin-bottom: 8px;
-  }
-  .tip {
-    font-size: 0.78rem;
-    color: #cbd5e1;
-    background: rgba(15,23,42,0.6);
-    padding: 6px 10px;
-    border-radius: 8px;
-    margin-bottom: 10px;
-  }
-  .actions {
+  .tag.due { background: var(--followup-bg); color: var(--followup); border-color: #fbcfe8; }
+  .card-foot {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    margin-top: auto;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
     gap: 8px;
-    flex-wrap: wrap;
   }
-  .left-actions {
+  .btn-apply {
+    text-decoration: none;
+    background: linear-gradient(135deg, #4f46e5, #6366f1);
+    color: #fff;
+    font-weight: 700;
+    font-size: 0.76rem;
+    padding: 6px 13px;
+    border-radius: 8px;
+  }
+  .btn-apply:hover { opacity: 0.92; }
+  .btn-hm {
+    text-decoration: none;
+    background: #f1f5f9;
+    color: #334155;
+    border: 1px solid var(--border);
+    font-weight: 600;
+    font-size: 0.76rem;
+    padding: 6px 10px;
+    border-radius: 8px;
+  }
+  .btn-hm:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* Table View */
+  .table-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow-x: auto;
+    box-shadow: var(--shadow);
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
+  th, td { padding: 12px 13px; text-align: left; border-bottom: 1px solid var(--border); }
+  th { color: var(--muted); font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; background: var(--card); }
+  tr:hover td { background: #eef2ff; cursor: pointer; }
+
+  /* Kanban View */
+  .kanban {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    align-items: start;
+  }
+  .kcol {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 11px;
+    min-height: 240px;
+    box-shadow: var(--shadow);
+  }
+  .kcol-head {
     display: flex;
-    align-items: center;
-    gap: 8px;
+    justify-content: space-between;
+    font-size: 0.8rem;
+    font-weight: 700;
+    padding: 4px 4px 10px;
+    border-bottom: 2px solid var(--border);
+    margin-bottom: 9px;
   }
-  .jid {
-    font-family: monospace;
-    font-size: 0.74rem;
-    color: var(--muted);
+  .kcol[data-col="New"] .kcol-head { border-bottom-color: #94a3b8; color: #475569; }
+  .kcol[data-col="Saved"] .kcol-head { border-bottom-color: #f59e0b; color: #b45309; }
+  .kcol[data-col="Applied"] .kcol-head { border-bottom-color: #10b981; color: #047857; }
+  .kcol[data-col="Skip"] .kcol-head { border-bottom-color: #f43f5e; color: #be123c; }
+  .kcard {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px;
+    margin-bottom: 8px;
+    cursor: grab;
   }
-  select.status-select {
-    background: #0f172a;
+  .kcard:hover { border-color: var(--accent); background: #fff; }
+  .kcard .job-title { font-size: 0.86rem; }
+  .kcard .job-co { font-size: 0.76rem; }
+
+  /* Slide-over Drawer */
+  .backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.35);
+    backdrop-filter: blur(2px);
+    z-index: 40;
+  }
+  .backdrop.open { display: block; }
+  .drawer {
+    position: fixed;
+    top: 0; right: -460px;
+    width: min(460px, 100vw);
+    height: 100vh;
+    background: var(--surface);
+    border-left: 1px solid var(--border);
+    box-shadow: -8px 0 30px rgba(15, 23, 42, 0.12);
+    z-index: 50;
+    padding: 22px;
+    overflow-y: auto;
+    transition: right 0.22s ease;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .drawer.open { right: 0; }
+  .drawer-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .close-btn {
+    background: var(--card);
     color: var(--text);
     border: 1px solid var(--border);
     border-radius: 8px;
-    padding: 6px 10px;
-    font-size: 0.78rem;
-    font-weight: 600;
-    outline: none;
-  }
-  a.apply-btn {
-    text-decoration: none;
-    background: var(--accent);
-    color: #0f172a;
+    padding: 5px 10px;
+    cursor: pointer;
     font-weight: 700;
-    font-size: 0.82rem;
-    padding: 7px 14px;
+  }
+  .dbox {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 13px;
+    font-size: 0.84rem;
+  }
+  .dbox h4 { font-size: 0.72rem; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 6px; }
+  .dm-box {
+    width: 100%;
+    min-height: 120px;
+    background: #fff;
+    color: var(--text);
+    border: 1px solid var(--border);
     border-radius: 8px;
+    padding: 9px;
+    font-size: 0.8rem;
+    font-family: inherit;
+    resize: vertical;
   }
-  .empty {
-    text-align: center;
-    color: var(--muted);
-    padding: 32px 0;
+
+  @media (max-width: 960px) {
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    .charts-grid { grid-template-columns: 1fr; }
+    .kanban { grid-template-columns: 1fr; }
   }
+  .empty { text-align: center; color: var(--muted); padding: 40px 0; grid-column: 1 / -1; }
 </style>
 </head>
 <body>
-  <header>
-    <div>
-      <h1>FP&amp;A Job Radar</h1>
-      <div class="subtitle">Updated 31 Dec 2026, 10:43 AM • Tier 1 &amp; 2 Matches</div>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <h1>FP&amp;A Career Radar</h1>
+      <div class="sub">Updated 31 Dec 2026, 05:02 PM • CA &amp; Infosys FP&amp;A Pipeline</div>
     </div>
-    <div id="syncBadge" class="sync-badge">Syncing...</div>
+    <div class="topbar-right">
+      <button class="btn-ghost" onclick="exportCSV()">Export CSV</button>
+      <div id="syncBadge" class="sync-badge">Syncing...</div>
+    </div>
   </header>
 
-  <div class="stats">
-    <div class="stat"><div class="num" style="color:var(--tier1)">47</div><div class="lbl">Tier 1</div></div>
-    <div class="stat"><div class="num" style="color:var(--tier2)">47</div><div class="lbl">Tier 2</div></div>
-    <div class="stat"><div class="num" id="appliedCount" style="color:var(--accent)">0</div><div class="lbl">Applied</div></div>
-    <div class="stat"><div class="num" id="savedCount">0</div><div class="lbl">Saved</div></div>
+  <section class="kpi-grid">
+    <div class="kpi"><div class="lbl">Active Matches</div><div class="val" id="kActive" style="color:#4f46e5">0</div><div class="hint">Tier 1 &amp; 2 open</div></div>
+    <div class="kpi k-t1"><div class="lbl">Tier 1 (8–10)</div><div class="val" id="kT1" style="color:#059669">0</div><div class="hint">High-priority roles</div></div>
+    <div class="kpi k-saved"><div class="lbl">Saved</div><div class="val" id="kSaved" style="color:#d97706">0</div><div class="hint">Shortlisted</div></div>
+    <div class="kpi k-applied"><div class="lbl">Applied</div><div class="val" id="kApplied" style="color:#0284c7">0</div><div class="hint">Live synced</div></div>
+    <div class="kpi k-due"><div class="lbl">Follow-Up Due</div><div class="val" id="kDue" style="color:#db2777">0</div><div class="hint">7+ days since applied</div></div>
+  </section>
+
+  <section class="charts-grid">
+    <div class="chart-card">
+      <div class="chart-title">Match Quality Split</div>
+      <div class="chart-wrap"><canvas id="tierChart"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Top Hiring Cities (Click bar to filter)</div>
+      <div class="chart-wrap"><canvas id="cityChart"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Application Funnel</div>
+      <div class="chart-wrap"><canvas id="funnelChart"></canvas></div>
+    </div>
+  </section>
+
+  <section class="toolbar">
+    <div class="toolbar-row">
+      <input type="text" id="search" class="search-input" placeholder="Search company, role, city, source, skill, or Job ID..." />
+      <select id="cityFilter" class="ctrl"><option value="">All Cities</option><option value="Ahmedabad">Ahmedabad</option><option value="Bengaluru">Bengaluru</option><option value="Delhi NCR">Delhi NCR</option><option value="Dharuhera">Dharuhera</option><option value="Greater Ahmedabad Area">Greater Ahmedabad Area</option><option value="Gurugram">Gurugram</option><option value="Hyderabad">Hyderabad</option><option value="Jaipur(Nirman Nagar)">Jaipur(Nirman Nagar)</option><option value="Maharashtra">Maharashtra</option><option value="Mumbai">Mumbai</option><option value="Navi Mumbai">Navi Mumbai</option><option value="Noida">Noida</option><option value="Pimpri-Chinchwad">Pimpri-Chinchwad</option><option value="Pune">Pune</option><option value="Saraswati Vihar">Saraswati Vihar</option></select>
+      <select id="sourceFilter" class="ctrl"><option value="">All Sources</option><option value="LinkedIn">LinkedIn</option><option value="Naukri">Naukri</option></select>
+      <select id="sortBy" class="ctrl">
+        <option value="score">Sort: Highest Score</option>
+        <option value="date">Sort: Newest First</option>
+        <option value="company">Sort: Company A–Z</option>
+      </select>
+    </div>
+    <div class="toolbar-row">
+      <div class="pills">
+        <button class="pill active" data-filter="active">Active</button>
+        <button class="pill" data-filter="t1">Tier 1</button>
+        <button class="pill" data-filter="t2">Tier 2</button>
+        <button class="pill" data-filter="saved">Saved</button>
+        <button class="pill" data-filter="applied">Applied</button>
+        <button class="pill" data-filter="followup">Follow-Up Due</button>
+        <button class="pill" data-filter="all">All</button>
+      </div>
+      <div class="view-switch">
+        <button class="vbtn active" data-view="cards">Cards</button>
+        <button class="vbtn" data-view="table">Table</button>
+        <button class="vbtn" data-view="kanban">Board</button>
+      </div>
+    </div>
+  </section>
+
+  <main id="content"></main>
+</div>
+
+<div class="backdrop" id="backdrop" onclick="closeDrawer()"></div>
+<aside class="drawer" id="drawer">
+  <div class="drawer-head">
+    <div>
+      <div id="dTitle" style="font-size:1.15rem;font-weight:700"></div>
+      <div id="dCo" style="color:var(--accent);font-weight:600;margin-top:2px"></div>
+      <div id="dMeta" class="meta" style="margin-top:6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"></div>
+    </div>
+    <button class="close-btn" onclick="closeDrawer()">✕</button>
   </div>
 
-  <div class="controls">
-    <input type="text" id="search" placeholder="Search company, role, city, or Job ID..." />
-    <div class="pills">
-      <button class="pill active" data-filter="active">Active (Unapplied)</button>
-      <button class="pill" data-filter="t1">Tier 1</button>
-      <button class="pill" data-filter="t2">Tier 2</button>
-      <button class="pill" data-filter="saved">Saved</button>
-      <button class="pill" data-filter="applied">Applied</button>
-      <button class="pill" data-filter="all">All</button>
+  <div class="dbox">
+    <h4>Status &amp; Quick Actions</h4>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      <select id="dStatus" class="ctrl" style="flex:1">
+        <option value="New">New</option>
+        <option value="Saved">Saved</option>
+        <option value="Applied">Applied</option>
+        <option value="Skip">Skip</option>
+      </select>
+      <a id="dHm" class="btn-hm" target="_blank" rel="noopener">Find HM →</a>
+      <a id="dApply" class="btn-apply" target="_blank" rel="noopener">Apply →</a>
     </div>
   </div>
 
-  <div id="list"></div>
+  <div class="dbox">
+    <h4>AI Fit Summary</h4>
+    <div id="dSummary"></div>
+  </div>
+
+  <div class="dbox" id="dTipBox">
+    <h4>Resume Focus Tip</h4>
+    <div id="dTip"></div>
+  </div>
+
+  <div class="dbox" id="dGapBox">
+    <h4>Keywords / Tools to Verify</h4>
+    <div id="dGaps"></div>
+  </div>
+
+  <div class="dbox">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+      <h4 style="margin:0">Cold Outreach DM Draft</h4>
+      <button class="btn-ghost" onclick="copyDM()" id="copyDmBtn">Copy DM</button>
+    </div>
+    <textarea id="dDm" class="dm-box"></textarea>
+  </div>
+</aside>
 
 <script>
-  const JOBS = [{"id": "J-3F9D3C", "score": 10, "tier": "Tier 1 — Apply Today", "title": "Financial Plan & Analysis Associate", "company": "Accenture services Pvt Ltd", "location": "Gurugram, Haryana, India", "source": "LinkedIn", "summary": "Direct FP&A role matching exact experience level and top-tier MNC location preference.", "tip": "FP&A, Variance Analysis", "link": "https://in.linkedin.com/jobs/view/financial-plan-analysis-associate-at-accenture-services-pvt-ltd-4505270973", "date": "2026-12-26"}, {"id": "J-2B1013", "score": 10, "tier": "Tier 1 — Apply Today", "title": "Financial Analyst (FP&A) J150", "company": "Jobaaj.com", "location": "Bengaluru, Karnataka, India", "source": "LinkedIn", "summary": "Direct FP&A Financial Analyst role in Bengaluru matching CA and 0-3 years criteria.", "tip": "AI-enabled reporting and FP&A", "link": "https://in.linkedin.com/jobs/view/financial-analyst-fp-a-j150-at-jobaaj-com-4505532092", "date": "2026-12-27"}, {"id": "J-334247", "score": 10, "tier": "Tier 1 — Apply Today", "title": "Financial Plan & Analysis Analyst", "company": "Accenture", "location": "Bengaluru, India", "source": "Naukri", "summary": "Ideal FP&A analyst role matching candidate experience and skills perfectly in Bengaluru.", "tip": "AI-enabled reporting and variance analysis", "link": "https://www.naukri.com/job-listings-financial-plan-analysis-analyst-accenture-solutions-pvt-ltd-bengaluru-3-to-5-years-311226914867", "date": "2026-12-31"}, {"id": "J-1EFEEA", "score": 10, "tier": "Tier 1 — Apply Today", "title": "Financial Plan & Analysis Associate", "company": "Accenture", "location": "Bengaluru, India", "source": "Naukri", "summary": "Ideal FP&A Associate role matching candidate's exact experience level and big-tech background.", "tip": "FP&A, margin analysis, forecasting", "link": "https://www.naukri.com/job-listings-financial-plan-analysis-associate-accenture-solutions-pvt-ltd-bengaluru-1-to-3-years-311226914982", "date": "2026-12-31"}, {"id": "J-62B573", "score": 9, "tier": "Tier 1 — Apply Today", "title": "Senior Analyst FP&A", "company": "ACG World", "location": "Mumbai Metropolitan Region", "source": "LinkedIn", "summary": "Ideal FP&A match for a qualified CA with relevant Infosys portfolio experience in Mumbai.", "tip": "Portfolio FP&A, revenue metrics, automation", "link": "https://in.linkedin.com/jobs/view/senior-analyst-fp-a-at-acg-world-4505017753", "date": "2026-12-28"}, {"id": "J-83C64A", "score": 9, "tier": "Tier 1 — Apply Today", "title": "Sr Finance Analyst", "company": "Honeywell Technologies", "location": "Bengaluru, Karnataka, India", "source": "LinkedIn", "summary": "Direct match for a finance analyst position in Bengaluru requiring robust analytical expertise.", "tip": "Financial analysis, forecasting, automation", "link": "https://in.linkedin.com/jobs/view/sr-finance-analyst-at-honeywell-technologies-4490591528", "date": "2026-12-26"}, {"id": "J-93896E", "score": 9, "tier": "Tier 1 — Apply Today", "title": "FP&A Analyst", "company": "RZR", "location": "Bengaluru, Karnataka, India", "source": "LinkedIn", "summary": "Direct FP&A analyst match in Bengaluru leveraging current Infosys experience.", "tip": "FP&A, Automation, Budgeting", "link": "https://in.linkedin.com/jobs/view/fp-a-analyst-at-rzr-4499225095", "date": "2026-12-28"}, {"id": "J-10D900", "score": 9, "tier": "Tier 1 — Apply Today", "title": "Sr. Analyst- Financial Planning & Analysis", "company": "Eaton", "location": "Pune Division, Maharashtra, India", "source": "LinkedIn", "summary": "Perfect Pune-based FP&A role for a CA with strong margin and revenue tracking experience.", "tip": "Financial planning, margin analysis, reporting", "link": "https://in.linkedin.com/jobs/view/sr-analyst-financial-planning-analysis-at-eaton-4462213637", "date": "2026-12-25"}, {"id": "J-67F03C", "score": 9, "tier": "Tier 1 — Apply Today", "title": "Financial Plan & Analysis Senior Analyst", "company": "Accenture services Pvt Ltd", "location": "Gurugram, Haryana, India", "source": "LinkedIn", "summary": "Direct FP&A senior analyst fit in Gurugram leveraging current Infosys background.", "tip": "FP&A, operating margin, financial modeling", "link": "https://in.linkedin.com/jobs/view/financial-plan-analysis-senior-analyst-at-accenture-services-pvt-ltd-4505507784", "date": "2026-12-27"}, {"id": "J-D14468", "score": 9, "tier": "Tier 1 — Apply Today", "title": "Associate- P&L", "company": "BNP Paribas", "location": "Bengaluru, Karnataka, India", "source": "LinkedIn", "summary": "Ideal P&L and financial control match for a qualified CA in a major Indian hub.", "tip": "P&L Management, Financial Control", "link": "https://in.linkedin.com/jobs/view/associate-p-l-at-bnp-paribas-4500008313", "date": "2026-12-30"}, {"id": "J-E8FE93", "score": 9, "tier": "Tier 1 — Apply Today", "title": "Business Finance Analyst", "company": "Ceragon Networks", "location": "Saraswati Vihar, Delhi, India", "source": "LinkedIn", "summary": "Business Finance Analyst role in Delhi perfectly aligning with candidate's current FP&A focus.", "tip": "Business finance and portfolio analysis", "link": "https://in.linkedin.com/jobs/view/business-finance-analyst-at-ceragon-networks-4507031211", "date": "2026-12-29"}, {"id": "J-12C8A5", "score": 9, "tier": "Tier 1 — Apply Today", "title": "Finance Planning & Analysis Analyst", "company": "Evarastaffing", "location": "Delhi, India", "source": "LinkedIn", "summary": "Dedicated FP&A analyst role in Delhi matching qualifications and experience level.", "tip": "Operating margin and automation", "link": "https://in.linkedin.com/jobs/view/finance-planning-analysis-analyst-at-evarastaffing-4505558641", "date": "2026-12-28"}, {"id": "J-440CAE", "score": 9, "tier": "Tier 1 — Apply Today", "title": "FP&A Financial Analyst - CP&O", "company": "Hitachi Energy", "location": "Bengaluru, Karnataka, India", "source": "LinkedIn", "summary": "Excellent FP&A match in Bengaluru aligning with multinational tech portfolio experience.", "tip": "Cost analysis, reporting workflow, variance", "link": "https://in.linkedin.com/jobs/view/fp-a-financial-analyst-cp-o-at-hitachi-energy-4467496909", "date": "2026-12-31"}, {"id": "J-F1E632", "score": 9, "tier": "Tier 1 — Apply Today", "title": "Financial Planning & Analysis Professional", "company": "Umicore", "location": "Pune Division, Maharashtra, India", "source": "LinkedIn", "summary": "Ideal FP&A professional role matching post-qualification experience in a major manufacturing hub.", "tip": "FP&A, Forecasting, Operating Margins", "link": "https://in.linkedin.com/jobs/view/financial-planning-analysis-professional-at-umicore-4497421908", "date": "2026-12-29"}, {"id": "J-DB7DD7", "score": 9, "tier": "Tier 1 — Apply Today", "title": "Assistant Manager - Business Finance", "company": "Scimplify", "location": "Bengaluru East, Karnataka, India", "source": "LinkedIn", "summary": "Assistant Manager Business Finance in Bengaluru is a stellar strategic fit for a young CA.", "tip": "Strategic finance and business partnering", "link": "https://in.linkedin.com/jobs/view/assistant-manager-business-finance-at-scimplify-4505215904", "date": "2026-12-25"}, {"id": "J-5D5275", "score": 9, "tier": "Tier 1 — Apply Today", "title": "Business Finance Executive", "company": "BrightCHAMPS", "location": "Bengaluru, Karnataka, India", "source": "LinkedIn", "summary": "Ideal business finance role in Bengaluru for a newly qualified CA with commercial acumen.", "tip": "Business finance, commercial metrics, growth", "link": "https://in.linkedin.com/jobs/view/business-finance-executive-at-brightchamps-4505523729", "date": "2026-12-27"}, {"id": "J-64278B", "score": 9, "tier": "Tier 1 — Apply Today", "title": "FP&A Analyst", "company": "Ceragon Networks", "location": "Bengaluru, Karnataka, India", "source": "LinkedIn", "summary": "Great match for an FP&A analyst in Bengaluru requiring strong analytical and reporting skills.", "tip": "FP&A analytics, Excel automation, forecasting", "link": "https://in.linkedin.com/jobs/view/fp-a-analyst-at-ceragon-networks-4507015910", "date": "2026-12-29"}, {"id": "J-E11874", "score": 9, "tier": "Tier 1 — Apply Today", "title": "Infosys - Management Accounting & Reporting Analyst", "company": "Pioneer Placement Services", "location": "Bengaluru, India", "source": "Naukri", "summary": "Direct management accounting and reporting role matching candidate current background.", "tip": "Management accounting, variance analysis", "link": "https://www.naukri.com/job-listings-infosys-management-accounting-reporting-analyst-pioneer-placement-services-bengaluru-2-to-7-years-041226030574", "date": "2026-12-31"}, {"id": "J-007E4A", "score": 9, "tier": "Tier 1 — Apply Today", "title": "CA Fresher", "company": "Infosys", "location": "Bengaluru, India", "source": "Naukri", "summary": "Direct CA fresher match at Infosys, leveraging strong corporate finance and reporting background.", "tip": "FP&A and Financial Reporting", "link": "https://www.naukri.com/job-listings-ca-fresher-infosys-limited-bengaluru-0-to-5-years-301226923446", "date": "2026-12-30"}, {"id": "J-345F10", "score": 9, "tier": "Tier 1 — Apply Today", "title": "Remote FP&A Jobs", "company": "Remotefirstjobs", "location": "India (Verify in JD)", "source": "Open Web (Career Page)", "summary": "Dedicated remote FP&A job board aligning perfectly with the candidate's background.", "tip": "Strategic finance, forecasting, budgeting", "link": "https://remotefirstjobs.com/jobs/fp-and-a", "date": "2026-12-31"}, {"id": "J-5DC653", "score": 9, "tier": "Tier 1 — Apply Today", "title": "1,400+ Remote Financial Analyst & FP&A Jobs in India", "company": "Weekday", "location": "India (Verify in JD)", "source": "Open Web (Career Page)", "summary": "Aggregator link offering direct remote financial analyst and FP&A positions ideal for CAs.", "tip": "FP&A, financial modeling, budgeting", "link": "https://www.weekday.works/jobs/remote-financial-analyst-jobs", "date": "2026-12-31"}, {"id": "J-3089B5", "score": 9, "tier": "Tier 1 — Apply Today", "title": "Revenue  Analyst", "company": "TerraTern", "location": "Bengaluru, Karnataka, India", "source": "LinkedIn", "summary": "Direct revenue analyst match aligning perfectly with Infosys portfolio revenue management experience.", "tip": "Revenue metrics, analysis", "link": "https://in.linkedin.com/jobs/view/revenue-analyst-at-terratern-4505291058", "date": "2026-12-26"}, {"id": "J-836934", "score": 8, "tier": "Tier 1 — Apply Today", "title": "Financial Analyst", "company": "ENGIE India", "location": "Pune City, Maharashtra, India", "source": "LinkedIn", "summary": "Financial Analyst position in Pune offering strong corporate finance and analysis alignment.", "tip": "Revenue metrics and forecasting", "link": "https://in.linkedin.com/jobs/view/financial-analyst-at-engie-india-4498968482", "date": "2026-12-31"}, {"id": "J-B65747", "score": 8, "tier": "Tier 1 — Apply Today", "title": "Assistant Manager", "company": "EXL", "location": "Bengaluru, Karnataka, India", "source": "LinkedIn", "summary": "Strong assistant manager role matching FP&A and business finance profile.", "tip": "FP&A and financial analysis", "link": "https://in.linkedin.com/jobs/view/assistant-manager-at-exl-4446587231", "date": "2026-12-26"}, {"id": "J-3173BF", "score": 8, "tier": "Tier 1 — Apply Today", "title": "Financial Due Deligence Analyst", "company": "Magma Consultancy", "location": "India", "source": "LinkedIn", "summary": "Due diligence analyst role directly leverages prior CA articleship auditing and advisory exposure.", "tip": "Financial Due Diligence, Auditing, Valuation", "link": "https://in.linkedin.com/jobs/view/financial-due-deligence-analyst-at-magma-consultancy-4505323057", "date": "2026-12-29"}, {"id": "J-A4C32F", "score": 8, "tier": "Tier 1 — Apply Today", "title": "Finance Controlling Analyst - CP&O", "company": "Hitachi Energy", "location": "Bengaluru, Karnataka, India", "source": "LinkedIn", "summary": "Finance controlling analyst role aligns closely with FP&A and cost control background.", "tip": "Finance Controlling, Cost Optimization, Reporting", "link": "https://in.linkedin.com/jobs/view/finance-controlling-analyst-cp-o-at-hitachi-energy-4482130438", "date": "2026-12-26"}, {"id": "J-A6776D", "score": 8, "tier": "Tier 1 — Apply Today", "title": "Financial Analyst", "company": "Momentive Software", "location": "Pune City, Maharashtra, India", "source": "LinkedIn", "summary": "Solid Financial Analyst role in Pune matching candidate profile and experience range.", "tip": "FP&A and financial modeling", "link": "https://in.linkedin.com/jobs/view/financial-analyst-at-momentive-software-4500061486", "date": "2026-12-31"}, {"id": "J-386245", "score": 8, "tier": "Tier 1 — Apply Today", "title": "Analyst, Transaction Advisory Services", "company": "Kroll", "location": "Mumbai Metropolitan Region", "source": "LinkedIn", "summary": "Transaction advisory analyst role leverages articleship due diligence and valuation experience.", "tip": "Transaction Advisory, Due Diligence, Valuation", "link": "https://in.linkedin.com/jobs/view/analyst-transaction-advisory-services-at-kroll-4491167096", "date": "2026-12-31"}, {"id": "J-840D9C", "score": 8, "tier": "Tier 1 — Apply Today", "title": "Financial Analyst, Transaction Opinions / Fund Opinions / CVAS", "company": "Houlihan Lokey", "location": "Mumbai Metropolitan Region", "source": "LinkedIn", "summary": "Financial analyst role matches articleship valuation background and target experience range.", "tip": "Valuation, Financial Opinions, Financial Modeling", "link": "https://in.linkedin.com/jobs/view/financial-analyst-transaction-opinions-fund-opinions-cvas-at-houlihan-lokey-4482853821", "date": "2026-12-27"}, {"id": "J-930087", "score": 8, "tier": "Tier 1 — Apply Today", "title": "Associate - Financial Due Diligence", "company": "Riveron India", "location": "Bengaluru, Karnataka, India", "source": "LinkedIn", "summary": "FDD associate role fits candidate's strong articleship experience in financial due diligence.", "tip": "Due Diligence, M&A Advisory, Financial Analysis", "link": "https://in.linkedin.com/jobs/view/associate-financial-due-diligence-at-riveron-india-4399647822", "date": "2026-12-27"}, {"id": "J-29CF63", "score": 8, "tier": "Tier 1 — Apply Today", "title": "Finance Specialist", "company": "CBRE", "location": "Hyderabad, Telangana, India", "source": "LinkedIn", "summary": "Finance Specialist in Hyderabad matching corporate finance skill set and location preferences.", "tip": "Financial reporting and analysis", "link": "https://in.linkedin.com/jobs/view/finance-specialist-at-cbre-4506195305", "date": "2026-12-24"}, {"id": "J-372EB1", "score": 8, "tier": "Tier 1 — Apply Today", "title": "Financial Business Analyst", "company": "ElasticRun", "location": "Pune/Pimpri-Chinchwad Area", "source": "LinkedIn", "summary": "Strong strategic business finance analyst role in Pune fitting target experience.", "tip": "Business Analysis, Commercial Finance", "link": "https://in.linkedin.com/jobs/view/financial-business-analyst-at-elasticrun-4506711008", "date": "2026-12-31"}, {"id": "J-D1DF0A", "score": 8, "tier": "Tier 1 — Apply Today", "title": "Planning & Reporting CoE Senior Analyst", "company": "Reckitt", "location": "Hyderabad, Telangana, India", "source": "LinkedIn", "summary": "Strong planning and reporting role in Hyderabad leveraging current tech-firm FP&A background.", "tip": "Planning and reporting, variance analysis", "link": "https://in.linkedin.com/jobs/view/planning-reporting-coe-senior-analyst-at-reckitt-4499207265", "date": "2026-12-28"}, {"id": "J-54E885", "score": 8, "tier": "Tier 1 — Apply Today", "title": "Specialist – Sales Analytics & Forecasting", "company": "NTT DATA, Inc.", "location": "Gurgaon, Haryana, India", "source": "LinkedIn", "summary": "Strong sales forecasting role aligning well with candidate's revenue analytics and FP&A background.", "tip": "Revenue forecasting, analytics", "link": "https://in.linkedin.com/jobs/view/specialist-%E2%80%93-sales-analytics-forecasting-at-ntt-data-inc-4409289223", "date": "2026-12-31"}, {"id": "J-BDB853", "score": 8, "tier": "Tier 1 — Apply Today", "title": "Finance Manager - Supply Chain", "company": "Visage Lines Personal Care", "location": "Gurugram, India", "source": "Naukri", "summary": "Great commercial finance role in Gurugram, though manager title is a slight stretch.", "tip": "Supply chain financial control", "link": "https://www.naukri.com/job-listings-finance-manager-supply-chain-visage-lines-personal-care-gurugram-3-to-6-years-011226014160", "date": "2026-12-30"}, {"id": "J-EDA913", "score": 8, "tier": "Tier 1 — Apply Today", "title": "Financial Plan & Analysis Senior Analyst", "company": "Accenture", "location": "Bengaluru, India", "source": "Naukri", "summary": "Senior analyst level fits candidate's strong exposure to portfolio FP&A.", "tip": "Financial planning, analysis", "link": "https://www.naukri.com/job-listings-financial-plan-analysis-senior-analyst-accenture-solutions-pvt-ltd-bengaluru-5-to-8-years-311226914968", "date": "2026-12-31"}, {"id": "J-108C22", "score": 8, "tier": "Tier 1 — Apply Today", "title": "Financial Research Analyst - Equity & Valuation (Fresher) J130", "company": "Jobaaj Com", "location": "Pune, Gurugram, Mumbai (All Areas), India", "source": "Naukri", "summary": "Valuation and equity research role aligns well with CA valuation and financial analysis skills.", "tip": "Valuation and Equity Research", "link": "https://www.naukri.com/job-listings-financial-research-analyst-equity-valuation-fresher-j130-jobaaj-com-pune-gurugram-mumbai-all-areas-0-to-2-years-241226028316", "date": "2026-12-30"}, {"id": "J-64CDB0", "score": 8, "tier": "Tier 1 — Apply Today", "title": "Financial Analyst", "company": "Metal Power Analytical", "location": "Mumbai(Marol), India", "source": "Naukri", "summary": "Direct financial analyst match utilizing budgeting, reporting, and analytical skill sets.", "tip": "Financial analysis and modeling", "link": "https://www.naukri.com/job-listings-financial-analyst-metal-power-analytical-mumbai-2-to-5-years-311226013043", "date": "2026-12-31"}, {"id": "J-214DF2", "score": 8, "tier": "Tier 1 — Apply Today", "title": "Corporate Finance Specialist", "company": "Nuvoco Vistas Corporation (Nuvoco)", "location": "Mumbai, India", "source": "Naukri", "summary": "Solid corporate finance role matching CA qualification and early-career experience levels.", "tip": "Corporate finance and budgeting", "link": "https://www.naukri.com/job-listings-corporate-finance-specialist-nuvoco-vistas-corporation-nuvoco-mumbai-5-to-7-years-311226013803", "date": "2026-12-31"}, {"id": "J-62CC4E", "score": 8, "tier": "Tier 1 — Apply Today", "title": "Walk-in || Financial Analyst", "company": "eClerx", "location": "Thane, Navi Mumbai, Mumbai (All Areas), India", "source": "Naukri", "summary": "Great match for Financial Analyst role in Mumbai matching candidate's FP&A background.", "tip": "Financial analysis, variance reporting", "link": "https://www.naukri.com/job-listings-financial-analyst-eclerx-thane-navi-mumbai-mumbai-all-areas-0-to-0-years-311226012643", "date": "2026-12-31"}, {"id": "J-0DF4F3", "score": 8, "tier": "Tier 1 — Apply Today", "title": "Chartered Accountant", "company": "Thoucentric", "location": "Bengaluru, India", "source": "Naukri", "summary": "Great match for a qualified CA wanting business finance consulting and advisory roles.", "tip": "Business finance and consulting", "link": "https://www.naukri.com/job-listings-chartered-accountant-thoucentric-bengaluru-2-to-5-years-301226018921", "date": "2026-12-30"}, {"id": "J-6536A7", "score": 8, "tier": "Tier 1 — Apply Today", "title": "Financial Planning And Analysis Specialist - Hospitability Industry", "company": "Hector And Streak Consulting", "location": "Mumbai(Lower Parel), Mumbai Suburban, Mumbai (All Areas), India", "source": "Naukri", "summary": "Strong FP&A specialist role in Mumbai matching target experience and industry analysis skills.", "tip": "Industry-specific margin analysis", "link": "https://www.naukri.com/job-listings-financial-planning-and-analysis-specialist-hospitability-industry-hector-and-streak-consulting-mumbai-mumbai-suburban-mumbai-all-areas-5-to-10-years-311226010056", "date": "2026-12-31"}, {"id": "J-CF061C", "score": 8, "tier": "Tier 1 — Apply Today", "title": "Project Finance Analyst - CP&O", "company": "Hitachi Energy", "location": "Bengaluru, Karnataka, India", "source": "LinkedIn", "summary": "Project finance analyst is a strong adjacent match leveraging analytical and financial skills.", "tip": "Project Finance, Financial Modeling, Analytics", "link": "https://in.linkedin.com/jobs/view/project-finance-analyst-cp-o-at-hitachi-energy-4491164074", "date": "2026-12-31"}, {"id": "J-F6DBD9", "score": 8, "tier": "Tier 1 — Apply Today", "title": "Senior Financial Analyst - Ahmedabad, India", "company": "Qatar Airways", "location": "Greater Ahmedabad Area", "source": "LinkedIn", "summary": "Strong financial analyst role in a major hub matching candidate experience level and skills.", "tip": "Financial analysis, variance reporting, Excel", "link": "https://in.linkedin.com/jobs/view/senior-financial-analyst-ahmedabad-india-at-qatar-airways-4506246045", "date": "2026-12-29"}, {"id": "J-D6C352", "score": 8, "tier": "Tier 1 — Apply Today", "title": "Senior Finance Analyst", "company": "CBRE", "location": "Hyderabad, Telangana, India", "source": "LinkedIn", "summary": "Solid finance analyst role in Hyderabad matching background and experience timeline.", "tip": "Financial planning, reporting, budgeting", "link": "https://in.linkedin.com/jobs/view/senior-finance-analyst-at-cbre-4506302152", "date": "2026-12-24"}, {"id": "J-694E8B", "score": 8, "tier": "Tier 1 — Apply Today", "title": "Executive Assistant To MD :  Strategy & Business Operations", "company": "Premier Consultants", "location": "Kheda, Ahmedabad, India", "source": "Naukri", "summary": "Executive assistant to MD focusing on strategy and business operations is a strong match.", "tip": "Strategic finance and operations", "link": "https://www.naukri.com/job-listings-executive-assistant-to-md-strategy-business-operations-premier-consultants-kheda-ahmedabad-4-to-9-years-311226019377", "date": "2026-12-31"}, {"id": "J-C17666", "score": 8, "tier": "Tier 1 — Apply Today", "title": "Remote FP&A Analyst Jobs in the US - jobgether.com", "company": "Jobgether", "location": "India (Verify in JD)", "source": "Open Web (Career Page)", "summary": "Remote FP&A analyst aggregator matching the candidate's core skills, though location verification needed.", "tip": "Remote FP&A, variance analysis", "link": "https://jobgether.com/remote-jobs/united-states/fp-a-analyst", "date": "2026-12-31"}, {"id": "J-B4B2AC", "score": 7, "tier": "Tier 2 — Worth Applying", "title": "Sales Operations Analyst", "company": "Joblet-AI", "location": "Noida, Uttar Pradesh, India", "source": "LinkedIn", "summary": "Relevant analytical role utilizing reporting and forecasting expertise.", "tip": "Reporting, data analysis", "link": "https://in.linkedin.com/jobs/view/sales-operations-analyst-at-joblet-ai-4505391384", "date": "2026-12-31"}, {"id": "J-3898B1", "score": 7, "tier": "Tier 2 — Worth Applying", "title": "Deputy Manager  in  SCM Finance", "company": "SAI Life Sciences", "location": "Hyderabad, India", "source": "Naukri", "summary": "Good manufacturing SCM finance role utilizing commercial finance and cost control skills.", "tip": "Supply chain finance, costing", "link": "https://www.naukri.com/job-listings-deputy-manager-in-scm-finance-sai-life-sciences-hyderabad-4-to-8-years-311226018824", "date": "2026-12-31"}, {"id": "J-C93D12", "score": 7, "tier": "Tier 2 — Worth Applying", "title": "Executive - MIS", "company": "Kohinoor Group Pune", "location": "Pune District, Maharashtra, India", "source": "LinkedIn", "summary": "Relevant Pune-based MIS role leveraging financial reporting expertise.", "tip": "MIS and financial analysis", "link": "https://in.linkedin.com/jobs/view/executive-mis-at-kohinoor-group-pune-4506804504", "date": "2026-12-28"}, {"id": "J-BEF9EA", "score": 7, "tier": "Tier 2 — Worth Applying", "title": "Treasury Analyst", "company": "Check Point Software", "location": "Bengaluru, Karnataka, India", "source": "LinkedIn", "summary": "Bengaluru treasury role matching candidate experience and skills.", "tip": "Working capital, cash flow", "link": "https://in.linkedin.com/jobs/view/treasury-analyst-at-check-point-software-4498298466", "date": "2026-12-25"}, {"id": "J-F2091B", "score": 7, "tier": "Tier 2 — Worth Applying", "title": "MIS Executive", "company": "Educart", "location": "Agra, Uttar Pradesh, India", "source": "LinkedIn", "summary": "Good match for MIS and reporting skills, though location is tier-2.", "tip": "MIS reporting and automation", "link": "https://in.linkedin.com/jobs/view/mis-executive-at-educart-4507370107", "date": "2026-12-30"}, {"id": "J-EFDD69", "score": 7, "tier": "Tier 2 — Worth Applying", "title": "Associate - Investment Banking", "company": "Emkay Global Financial Services Ltd", "location": "Mumbai Metropolitan Region", "source": "LinkedIn", "summary": "Good investment banking role matching CA qualification and Mumbai location preference.", "tip": "Valuation, financial modeling, due diligence", "link": "https://in.linkedin.com/jobs/view/associate-investment-banking-at-emkay-global-financial-services-ltd-4478266618", "date": "2026-12-31"}, {"id": "J-2B3B1C", "score": 7, "tier": "Tier 2 — Worth Applying", "title": "Treasury Analyst | India", "company": "EBANX", "location": "Mumbai Metropolitan Region", "source": "LinkedIn", "summary": "Mumbai-based treasury analyst role well suited for a qualified CA.", "tip": "Cash management, financial analysis", "link": "https://in.linkedin.com/jobs/view/treasury-analyst-india-at-ebanx-4412917274", "date": "2026-12-27"}, {"id": "J-CD8B60", "score": 7, "tier": "Tier 2 — Worth Applying", "title": "Treasury Cash Management Analyst - EAME", "company": "ExxonMobil India Careers", "location": "Bengaluru, Karnataka, India", "source": "LinkedIn", "summary": "ExxonMobil treasury role in Bengaluru matching target profile.", "tip": "Cash management, financial reporting", "link": "https://in.linkedin.com/jobs/view/treasury-cash-management-analyst-eame-at-exxonmobil-india-careers-4430928705", "date": "2026-12-29"}, {"id": "J-E82216", "score": 7, "tier": "Tier 2 — Worth Applying", "title": "Treasury Analyst", "company": "Aleph", "location": "Mumbai Metropolitan Region", "source": "LinkedIn", "summary": "Treasury analyst role in Mumbai matching target experience and CA background.", "tip": "Cash flow forecasting, liquidity management", "link": "https://in.linkedin.com/jobs/view/treasury-analyst-at-aleph-4497150010", "date": "2026-12-31"}, {"id": "J-C8118E", "score": 7, "tier": "Tier 2 — Worth Applying", "title": "Treasury Analyst", "company": "Novotech", "location": "Bengaluru, Karnataka, India", "source": "LinkedIn", "summary": "Novotech treasury analyst role in Bengaluru fits candidate scope.", "tip": "Cash forecasting, bank reconciliation", "link": "https://in.linkedin.com/jobs/view/treasury-analyst-at-novotech-4498137532", "date": "2026-12-24"}, {"id": "J-F4DF4E", "score": 7, "tier": "Tier 2 — Worth Applying", "title": "Executive - MIS", "company": "Cushman & Wakefield", "location": "Pune/Pimpri-Chinchwad Area", "source": "LinkedIn", "summary": "Solid MIS executive role matching candidate's FP&A reporting background.", "tip": "Excel automation and reporting", "link": "https://in.linkedin.com/jobs/view/executive-mis-at-cushman-wakefield-4500297886", "date": "2026-12-31"}, {"id": "J-4637FD", "score": 7, "tier": "Tier 2 — Worth Applying", "title": "Digital Manager_ Performance & Business Analytics", "company": "Olectra Greentech", "location": "Hyderabad, India", "source": "Naukri", "summary": "Good analytics focus in Hyderabad, though slightly tangential to core financial planning.", "tip": "Business analytics and automation", "link": "https://www.naukri.com/job-listings-digital-manager-performance-business-analytics-olectra-greentech-hyderabad-8-to-12-years-011226016471", "date": "2026-12-31"}, {"id": "J-D72E7B", "score": 7, "tier": "Tier 2 — Worth Applying", "title": "Manager, Strategy & Investor Relations (CEO Office)", "company": "Green Gold Animation", "location": "Hyderabad, India", "source": "Naukri", "summary": "Strong strategic finance role, though manager title may stretch experience bounds slightly.", "tip": "Strategic finance and valuation", "link": "https://www.naukri.com/job-listings-manager-strategy-investor-relations-ceo-office-green-gold-animation-hyderabad-2-to-7-years-311226021165", "date": "2026-12-31"}, {"id": "J-9DDCBA", "score": 7, "tier": "Tier 2 — Worth Applying", "title": "MIS & Operations Analyst", "company": "Ascentrik Research Services", "location": "Pune(Wakad), India", "source": "Naukri", "summary": "Good MIS and operations analysis role matching the candidate's reporting skills.", "tip": "MIS reporting and analytics", "link": "https://www.naukri.com/job-listings-mis-operations-analyst-ascentrik-research-services-pune-3-to-6-years-311226024273", "date": "2026-12-31"}, {"id": "J-3AF66C", "score": 7, "tier": "Tier 2 — Worth Applying", "title": "Financial Analyst", "company": "Pivot Apparel", "location": "Mumbai, Maharashtra, India", "source": "LinkedIn", "summary": "Financial Analyst role in Mumbai providing good general finance and analytical exposure.", "tip": "Excel automation and variance analysis", "link": "https://in.linkedin.com/jobs/view/financial-analyst-at-pivot-apparel-4506531476", "date": "2026-12-31"}, {"id": "J-840961", "score": 7, "tier": "Tier 2 — Worth Applying", "title": "Analyst - Global Banking Fronting", "company": "BNP Paribas", "location": "Mumbai, Maharashtra, India", "source": "LinkedIn", "summary": "Relevant corporate finance/banking analyst role in Mumbai matching candidate profile.", "tip": "Financial Analysis, Banking Operations", "link": "https://in.linkedin.com/jobs/view/analyst-global-banking-fronting-at-bnp-paribas-4498150053", "date": "2026-12-25"}, {"id": "J-417A21", "score": 7, "tier": "Tier 2 — Worth Applying", "title": "Associate - Business Analyst-Reporting-MIS Reporting", "company": "EXL", "location": "Bengaluru, Karnataka, India", "source": "LinkedIn", "summary": "Good MIS and reporting match in Bengaluru leveraging automation and workflow skills.", "tip": "MIS reporting, data analysis, Excel", "link": "https://in.linkedin.com/jobs/view/associate-business-analyst-reporting-mis-reporting-at-exl-4446723620", "date": "2026-12-27"}, {"id": "J-38DAF8", "score": 7, "tier": "Tier 2 — Worth Applying", "title": "Financial Analyst - Business Support Executive, MIS, B.com", "company": "ProTEAM Solutions Private Limited", "location": "Mumbai, Maharashtra, India", "source": "LinkedIn", "summary": "Good MIS and business support match in Mumbai, though slightly junior scope.", "tip": "MIS Reporting, Business Support", "link": "https://in.linkedin.com/jobs/view/financial-analyst-business-support-executive-mis-b-com-at-proteam-solutions-private-limited-4506711329", "date": "2026-12-31"}, {"id": "J-F23666", "score": 7, "tier": "Tier 2 — Worth Applying", "title": "Sales Operations Analyst", "company": "Indium", "location": "India", "source": "LinkedIn", "summary": "Sales operations analyst role aligning with commercial finance experience.", "tip": "Sales analytics and reporting", "link": "https://in.linkedin.com/jobs/view/sales-operations-analyst-at-indium-4505546817", "date": "2026-12-28"}, {"id": "J-1BF8F3", "score": 7, "tier": "Tier 2 — Worth Applying", "title": "Revenue Operations Analyst", "company": "PadCare", "location": "Pune District, Maharashtra, India", "source": "LinkedIn", "summary": "Revenue operations aligns well with candidate's revenue portfolio experience.", "tip": "Revenue operations and analytics", "link": "https://in.linkedin.com/jobs/view/revenue-operations-analyst-at-padcare-4505095219", "date": "2026-12-29"}, {"id": "J-872CCB", "score": 7, "tier": "Tier 2 — Worth Applying", "title": "Business Transformation Consultant-Finance Transformation", "company": "IBM", "location": "Bengaluru, India", "source": "Naukri", "summary": "Finance transformation consulting fits well with FP&A automation and reporting skills.", "tip": "Finance transformation, process automation", "link": "https://www.naukri.com/job-listings-business-transformation-consultant-finance-transformation-ibm-india-pvt-limited-bengaluru-3-to-5-years-311226915186", "date": "2026-12-31"}, {"id": "J-017304", "score": 7, "tier": "Tier 2 — Worth Applying", "title": "Analyst - Sales Operation", "company": "Nium", "location": "Mumbai, Maharashtra, India", "source": "LinkedIn", "summary": "Sales operations analyst matches commercial finance and metric tracking skills.", "tip": "Sales metrics and forecasting", "link": "https://in.linkedin.com/jobs/view/analyst-sales-operation-at-nium-4491124874", "date": "2026-12-29"}, {"id": "J-8ACC57", "score": 7, "tier": "Tier 2 — Worth Applying", "title": "Senior Sales Operations Analyst", "company": "Kaseya", "location": "Bengaluru, Karnataka, India", "source": "LinkedIn", "summary": "Good match in sales operations, leveraging data analytics and business finance skills.", "tip": "Sales operations, data analytics", "link": "https://in.linkedin.com/jobs/view/senior-sales-operations-analyst-at-kaseya-4504984881", "date": "2026-12-24"}, {"id": "J-E43214", "score": 7, "tier": "Tier 2 — Worth Applying", "title": "Measurement and Report Senior Analyst", "company": "Accenture services Pvt Ltd", "location": "Gurugram, Haryana, India", "source": "LinkedIn", "summary": "Senior analyst reporting role fitting analytics and financial background.", "tip": "Data reporting and analysis", "link": "https://in.linkedin.com/jobs/view/measurement-and-report-senior-analyst-at-accenture-services-pvt-ltd-4505516545", "date": "2026-12-27"}, {"id": "J-63A7A3", "score": 6, "tier": "Tier 2 — Worth Applying", "title": "Measurement and Report Associate Manager", "company": "Accenture", "location": "Gurugram, India", "source": "Naukri", "summary": "Reporting associate role matches automation and MIS skillset well.", "tip": "Measurement, reporting, automation", "link": "https://www.naukri.com/job-listings-measurement-and-report-associate-manager-accenture-solutions-pvt-ltd-gurugram-10-to-14-years-311226914996", "date": "2026-12-31"}, {"id": "J-A4A076", "score": 6, "tier": "Tier 2 — Worth Applying", "title": "Data Analyst - Edge Capabilities", "company": "IDFC FIRST Bank", "location": "Mumbai, Maharashtra, India", "source": "LinkedIn", "summary": "Data analyst position suitable for candidate's automation and tech edge.", "tip": "Python, SQL, data analytics", "link": "https://in.linkedin.com/jobs/view/data-analyst-edge-capabilities-at-idfc-first-bank-4480273416", "date": "2026-12-24"}, {"id": "J-D0C0FD", "score": 6, "tier": "Tier 2 — Worth Applying", "title": "Hiring For Freshers in Advisory - Motilal Oswal (Pune & ROM)", "company": "Motilal Oswal Financial Services (MOFSL)", "location": "Pimpri-Chinchwad, Nashik, Pune, India", "source": "Naukri", "summary": "Advisory role at Motilal Oswal is a decent match for a CA's analytical skills.", "tip": "Financial Advisory", "link": "https://www.naukri.com/job-listings-hiring-for-freshers-in-advisory-motilal-oswal-pune-rom-motilal-oswal-financial-services-mofsl-pimpri-chinchwad-nashik-pune-0-to-1-years-311226011202", "date": "2026-12-31"}, {"id": "J-7BF65C", "score": 6, "tier": "Tier 2 — Worth Applying", "title": "Accounts & MIS Executive / Associate", "company": "Bluewud Concepts", "location": "Noida(Sector 65), India", "source": "Naukri", "summary": "Includes MIS reporting in Noida, offering decent alignment with candidate's skill set.", "tip": "MIS reporting, Excel automation", "link": "https://www.naukri.com/job-listings-accounts-mis-executive-associate-bluewud-concepts-noida-2-to-5-years-311226023220", "date": "2026-12-31"}, {"id": "J-31B55F", "score": 6, "tier": "Tier 2 — Worth Applying", "title": "Business Analyst", "company": "Sarda Energy & Minerals", "location": "Visakhapatnam, India", "source": "Naukri", "summary": "Business analyst role in an industrial firm offering decent commercial finance exposure.", "tip": "Commercial finance and analysis", "link": "https://www.naukri.com/job-listings-business-analyst-sarda-energy-minerals-visakhapatnam-2-to-5-years-311226020379", "date": "2026-12-31"}, {"id": "J-09C3AA", "score": 6, "tier": "Tier 2 — Worth Applying", "title": "StockHolding careers for professional jobs in finance", "company": "Corporate", "location": "India (Verify in JD)", "source": "Open Web (Career Page)", "summary": "General corporate career page for StockHolding with potential finance and accounting positions.", "tip": "Corporate finance, statutory compliance", "link": "https://corporate.stockholding.com/careers/", "date": "2026-12-31"}, {"id": "J-7A8EC2", "score": 6, "tier": "Tier 2 — Worth Applying", "title": "Finance Controller Shared Services", "company": "Corporate Stalwarts", "location": "Pune, India", "source": "Naukri", "summary": "Shared services finance controller role is heavier on accounting operations than strategic FP&A.", "tip": "Process automation and controls", "link": "https://www.naukri.com/job-listings-finance-controller-shared-services-corporate-stalwarts-pune-15-to-24-years-311226013780", "date": "2026-12-31"}, {"id": "J-58F91A", "score": 6, "tier": "Tier 2 — Worth Applying", "title": "Anaplan Integration Analyst", "company": "British Council", "location": "UP, India", "source": "Indeed", "summary": "Technical integration role; less direct FP&A focus but utilizes reporting workflow background.", "tip": "Anaplan, integration, reporting", "link": "https://in.indeed.com/viewjob", "date": "2026-12-30"}, {"id": "J-99C685", "score": 6, "tier": "Tier 2 — Worth Applying", "title": "Junior Treasury & AP Analyst", "company": "Contego - Global Talent Solutions", "location": "Noida, Uttar Pradesh, India", "source": "LinkedIn", "summary": "Junior treasury and AP role is a slight mismatch for a qualified CA.", "tip": "Accounts payable, treasury support", "link": "https://in.linkedin.com/jobs/view/junior-treasury-ap-analyst-at-contego-global-talent-solutions-4475540603", "date": "2026-12-29"}, {"id": "J-4E4B41", "score": 6, "tier": "Tier 2 — Worth Applying", "title": "Associate Process Manager", "company": "eClerx", "location": "Mumbai, Maharashtra, India", "source": "LinkedIn", "summary": "Process management role with some financial operations alignment.", "tip": "Process optimization and reporting", "link": "https://in.linkedin.com/jobs/view/associate-process-manager-at-eclerx-4506345758", "date": "2026-12-25"}, {"id": "J-CDC940", "score": 6, "tier": "Tier 2 — Worth Applying", "title": "Market Controller-India", "company": "SIG Group", "location": "Gurugram, Haryana, India", "source": "LinkedIn", "summary": "Market controller role in Gurugram requiring slightly heavier senior commercial oversight.", "tip": "Commercial finance and controlling", "link": "https://in.linkedin.com/jobs/view/market-controller-india-at-sig-group-4505871362", "date": "2026-12-29"}, {"id": "J-C24578", "score": 6, "tier": "Tier 2 — Worth Applying", "title": "Manager - Business Finance", "company": "Scimplify", "location": "Bengaluru East, Karnataka, India", "source": "LinkedIn", "summary": "Manager role requires careful experience check, yet core business finance aligns with profile.", "tip": "Commercial Finance, FP&A, Costing", "link": "https://in.linkedin.com/jobs/view/manager-business-finance-at-scimplify-4505229413", "date": "2026-12-25"}, {"id": "J-CA7F65", "score": 6, "tier": "Tier 2 — Worth Applying", "title": "Manager - Category Business Finance", "company": "Instamart", "location": "Bengaluru, Karnataka, India", "source": "LinkedIn", "summary": "Category finance manager title may demand more years, but rapid growth sector matches skills.", "tip": "Category Finance, Margin Management, Unit Economics", "link": "https://in.linkedin.com/jobs/view/manager-category-business-finance-at-instamart-4505867532", "date": "2026-12-29"}, {"id": "J-7CF84D", "score": 6, "tier": "Tier 2 — Worth Applying", "title": "Manager - Finance Planner (FP&A)", "company": "HyFun Foods", "location": "Ahmedabad, Gujarat, India", "source": "LinkedIn", "summary": "Manager title is slightly senior for 1-year experience, but FP&A scope matches CA profile.", "tip": "FP&A, Variance Analysis, Budgeting", "link": "https://in.linkedin.com/jobs/view/manager-finance-planner-fp-a-at-hyfun-foods-4504251665", "date": "2026-12-25"}, {"id": "J-EF0EA0", "score": 6, "tier": "Tier 2 — Worth Applying", "title": "Business Finance Manager", "company": "Kapiva", "location": "Bengaluru, Karnataka, India", "source": "LinkedIn", "summary": "Manager title leans high for target experience, but startup business finance fits well.", "tip": "Business Finance, Startup Metrics, P&L", "link": "https://in.linkedin.com/jobs/view/business-finance-manager-at-kapiva-4504998004", "date": "2026-12-24"}, {"id": "J-C8AC4C", "score": 6, "tier": "Tier 2 — Worth Applying", "title": "Finance Executive", "company": "CleanStart", "location": "Ahmedabad, Gujarat, India", "source": "LinkedIn", "summary": "Standard finance executive role in Ahmedabad offering moderate fit for a CA.", "tip": "Financial Operations, Taxation", "link": "https://in.linkedin.com/jobs/view/finance-executive-at-cleanstart-4506179226", "date": "2026-12-24"}, {"id": "J-04A163", "score": 6, "tier": "Tier 2 — Worth Applying", "title": "Finance Executive", "company": "ReSound", "location": "Navi Mumbai, Maharashtra, India", "source": "LinkedIn", "summary": "Standard finance executive role in Navi Mumbai with routine accounting scope.", "tip": "Financial Accounting, Compliance", "link": "https://in.linkedin.com/jobs/view/finance-executive-at-resound-4498277905", "date": "2026-12-25"}, {"id": "J-14454B", "score": 6, "tier": "Tier 2 — Worth Applying", "title": "Commissions Analyst", "company": "Cordance", "location": "Pune Division, Maharashtra, India", "source": "LinkedIn", "summary": "Commissions analyst role overlaps with revenue and financial computations.", "tip": "Financial computation and reconciliations", "link": "https://in.linkedin.com/jobs/view/commissions-analyst-at-cordance-4507038239", "date": "2026-12-29"}, {"id": "J-73BFCA", "score": 6, "tier": "Tier 2 — Worth Applying", "title": "Assistant Manager- GST/Indirect Taxation", "company": "RSM Astute Consulting", "location": "Pune, India", "source": "Naukri", "summary": "Indirect taxation role suitable for articleship background, but misses target FP&A focus.", "tip": "Indirect Taxation and GST", "link": "https://www.naukri.com/job-listings-assistant-manager-gst-indirect-taxation-rsm-astute-consulting-pune-2-to-6-years-311226022752", "date": "2026-12-31"}, {"id": "J-E97313", "score": 6, "tier": "Tier 2 — Worth Applying", "title": "Infosys - Management Accounting & Reporting || Team Lead/sr Associate", "company": "Pioneer Placement Services", "location": "Pune, India", "source": "Naukri", "summary": "Senior associate team lead level may stretch experience bounds slightly.", "tip": "Team leadership, financial reporting", "link": "https://www.naukri.com/job-listings-infosys-management-accounting-reporting-team-lead-sr-associate-pioneer-placement-services-pune-2-to-7-years-211126013922", "date": "2026-12-31"}, {"id": "J-A58981", "score": 6, "tier": "Tier 2 — Worth Applying", "title": "Investment Specialist - Quantitative/Systematic/Private Equity", "company": "Fidelity International", "location": "Gurugram, India", "source": "Naukri", "summary": "Quantitative investment role requiring strong statistical and PE exposure, partially matching skills.", "tip": "Financial analysis, private equity", "link": "https://www.naukri.com/job-listings-investment-specialist-quantitative-systematic-private-equity-fidelity-international-gurugram-2-to-7-years-311226015049", "date": "2026-12-31"}, {"id": "J-A8D89F", "score": 6, "tier": "Tier 2 — Worth Applying", "title": "Onestream Consultant", "company": "SRS Infoway", "location": "Bengaluru, India", "source": "Naukri", "summary": "EPM consultant role requiring specific tool expertise rather than core FP&A decision-making.", "tip": "OneStream, financial systems", "link": "https://www.naukri.com/job-listings-onestream-consultant-srs-infoway-bengaluru-10-to-20-years-311226915966", "date": "2026-12-31"}, {"id": "J-EADA62", "score": 6, "tier": "Tier 2 — Worth Applying", "title": "Financial Plan & Analysis Specialist", "company": "Accenture", "location": "Bengaluru, India", "source": "Naukri", "summary": "Specialist role could stretch slightly on experience expectations, but domain is a strong match.", "tip": "Strategic FP&A, reporting", "link": "https://www.naukri.com/job-listings-financial-plan-analysis-specialist-accenture-solutions-pvt-ltd-bengaluru-7-to-11-years-311226914950", "date": "2026-12-31"}];
+  const JOBS = [{"id": "J-93896E", "score": 10, "tier": "Tier 1 — Apply Today", "title": "FP&A Analyst", "company": "RZR", "location": "Bengaluru, Karnataka, India", "city": "Bengaluru", "source": "LinkedIn", "summary": "Ideal direct FP&A match for a qualified CA with matching experience in a top hub.", "tip": "AI reporting workflow automation", "gaps": "", "link": "https://in.linkedin.com/jobs/view/fp-a-analyst-at-rzr-4499225095", "hm_link": "https://www.google.com/search?q=site%3Alinkedin.com%2Fin+%22RZR%22+%28%22FP%26A%22+OR+%22Business+Finance%22+OR+%22Recruiter%22%29", "date": "2026-12-28"}, {"id": "J-2B1013", "score": 10, "tier": "Tier 1 — Apply Today", "title": "Financial Analyst (FP&A) J150", "company": "Jobaaj.com", "location": "Bengaluru, Karnataka, India", "city": "Bengaluru", "source": "LinkedIn", "summary": "Perfect alignment for a junior FP&A role in Bengaluru matching the candidate profile.", "tip": "Financial planning and analysis", "gaps": "", "link": "https://in.linkedin.com/jobs/view/financial-analyst-fp-a-j150-at-jobaaj-com-4505532092", "hm_link": "https://www.google.com/search?q=site%3Alinkedin.com%2Fin+%22Jobaaj.com%22+%28%22FP%26A%22+OR+%22Business+Finance%22+OR+%22Recruiter%22%29", "date": "2026-12-27"}, {"id": "J-3F53CA", "score": 10, "tier": "Tier 1 — Apply Today", "title": "Financial Planning & Analysis Analyst", "company": "Ralph Lauren", "location": "Bengaluru, Karnataka, India", "city": "Bengaluru", "source": "LinkedIn", "summary": "Top-tier FP&A opportunity in Bengaluru fitting the candidate's exact experience level.", "tip": "Business finance and reporting", "gaps": "", "link": "https://in.linkedin.com/jobs/view/financial-planning-analysis-analyst-at-ralph-lauren-4491358883", "hm_link": "https://www.google.com/search?q=site%3Alinkedin.com%2Fin+%22Ralph+Lauren%22+%28%22FP%26A%22+OR+%22Business+Finance%22+OR+%22Recruiter%22%29", "date": "2026-12-29"}, {"id": "J-E92863", "score": 9, "tier": "Tier 1 — Apply Today", "title": "Financial Planning and Analysis Analyst - Fp and , Variance Analysis, Budgeting", "company": "Auditics Private Limited", "location": "Mumbai, Maharashtra, India", "city": "Mumbai", "source": "LinkedIn", "summary": "Strong FP&A role focusing on variance analysis and budgeting in Mumbai.", "tip": "Budgeting and variance analysis", "gaps": "", "link": "https://in.linkedin.com/jobs/view/financial-planning-and-analysis-analyst-fp-and-variance-analysis-budgeting-at-auditics-private-limited-4506504722", "hm_link": "https://www.google.com/search?q=site%3Alinkedin.com%2Fin+%22Auditics+Private+Limited%22+%28%22FP%26A%22+OR+%22Business+Finance%22+OR+%22Recruiter%22%29", "date": "2026-12-30"}, {"id": "J-07A56A", "score": 9, "tier": "Tier 1 — Apply Today", "title": "Financial Planning Analyst - Budgeting, Variance Analysis, Forecasting", "company": "Auditics Private Limited", "location": "Navi Mumbai, Maharashtra, India", "city": "Navi Mumbai", "source": "LinkedIn", "summary": "Great FP&A match in Navi Mumbai focusing on forecasting and budgeting.", "tip": "Forecasting and variance analysis", "gaps": "", "link": "https://in.linkedin.com/jobs/view/financial-planning-analyst-budgeting-variance-analysis-forecasting-at-auditics-private-limited-4505858357", "hm_link": "https://www.google.com/search?q=site%3Alinkedin.com%2Fin+%22Auditics+Private+Limited%22+%28%22FP%26A%22+OR+%22Business+Finance%22+OR+%22Recruiter%22%29", "date": "2026-12-29"}, {"id": "J-BE06CF", "score": 9, "tier": "Tier 1 — Apply Today", "title": "Financial Plan & Analysis Analyst", "company": "Accenture services Pvt Ltd", "location": "Gurugram, Haryana, India", "city": "Gurugram", "source": "LinkedIn", "summary": "Excellent FP&A analyst role at a major firm in Gurugram matching experience.", "tip": "Financial planning and analysis", "gaps": "", "link": "https://in.linkedin.com/jobs/view/financial-plan-analysis-analyst-at-accenture-services-pvt-ltd-4505506982", "hm_link": "https://www.google.com/search?q=site%3Alinkedin.com%2Fin+%22Accenture+services+Pvt+Ltd%22+%28%22FP%26A%22+OR+%22Business+Finance%22+OR+%22Recruiter%22%29", "date": "2026-12-27"}, {"id": "J-64278B", "score": 9, "tier": "Tier 1 — Apply Today", "title": "FP&A Analyst", "company": "Ceragon Networks", "location": "Bengaluru, Karnataka, India", "city": "Bengaluru", "source": "LinkedIn", "summary": "Direct FP&A Analyst match in Bengaluru for qualified CA.", "tip": "FP&A, automation, reporting", "gaps": "", "link": "https://in.linkedin.com/jobs/view/fp-a-analyst-at-ceragon-networks-4507015910", "hm_link": "https://www.google.com/search?q=site%3Alinkedin.com%2Fin+%22Ceragon+Networks%22+%28%22FP%26A%22+OR+%22Business+Finance%22+OR+%22Recruiter%22%29", "date": "2026-12-29"}, {"id": "J-0F8298", "score": 9, "tier": "Tier 1 — Apply Today", "title": "Financial Plan & Analysis Analyst - Messaging", "company": "Accenture services Pvt Ltd", "location": "Gurugram, Haryana, India", "city": "Gurugram", "source": "LinkedIn", "summary": "Gurugram FP&A analyst role matches candidate's exact background.", "tip": "FP&A, automation, revenue analytics", "gaps": "", "link": "https://in.linkedin.com/jobs/view/financial-plan-analysis-analyst-messaging-at-accenture-services-pvt-ltd-4505508797", "hm_link": "https://www.google.com/search?q=site%3Alinkedin.com%2Fin+%22Accenture+services+Pvt+Ltd%22+%28%22FP%26A%22+OR+%22Business+Finance%22+OR+%22Recruiter%22%29", "date": "2026-12-27"}, {"id": "J-ABE79E", "score": 9, "tier": "Tier 1 — Apply Today", "title": "Associate Finance Analyst", "company": "Visa", "location": "Bengaluru, Karnataka, India", "city": "Bengaluru", "source": "LinkedIn", "summary": "Visa finance analyst role in Bengaluru is a strong match.", "tip": "Financial analysis, modeling, metrics", "gaps": "", "link": "https://in.linkedin.com/jobs/view/associate-finance-analyst-at-visa-4506197549", "hm_link": "https://www.google.com/search?q=site%3Alinkedin.com%2Fin+%22Visa%22+%28%22FP%26A%22+OR+%22Business+Finance%22+OR+%22Recruiter%22%29", "date": "2026-12-24"}, {"id": "J-440CAE", "score": 9, "tier": "Tier 1 — Apply Today", "title": "FP&A Financial Analyst - CP&O", "company": "Hitachi Energy", "location": "Bengaluru, Karnataka, India", "city": "Bengaluru", "source": "LinkedIn", "summary": "Hitachi Energy FP&A role in Bengaluru is an ideal fit.", "tip": "FP&A, variance analysis, Excel", "gaps": "", "link": "https://in.linkedin.com/jobs/view/fp-a-financial-analyst-cp-o-at-hitachi-energy-4467496909", "hm_link": "https://www.google.com/search?q=site%3Alinkedin.com%2Fin+%22Hitachi+Energy%22+%28%22FP%26A%22+OR+%22Business+Finance%22+OR+%22Recruiter%22%29", "date": "2026-12-31"}, {"id": "J-12C8A5", "score": 9, "tier": "Tier 1 — Apply Today", "title": "Finance Planning & Analysis Analyst", "company": "Evarastaffing", "location": "Delhi, India", "city": "Delhi NCR", "source": "LinkedIn", "summary": "Ideal FP&A analyst match for qualified CA looking for planning and analysis roles.", "tip": "Budgeting, forecasting, Excel automation", "gaps": "", "link": "https://in.linkedin.com/jobs/view/finance-planning-analysis-analyst-at-evarastaffing-4505558641", "hm_link": "https://www.google.com/search?q=site%3Alinkedin.com%2Fin+%22Evarastaffing%22+%28%22FP%26A%22+OR+%22Business+Finance%22+OR+%22Recruiter%22%29", "date": "2026-12-28"}, {"id": "J-EF0EA0", "score": 9, "tier": "Tier 1 — Apply Today", "title": "Business Finance Manager", "company": "Kapiva", "location": "Bengaluru, Karnataka, India", "city": "Bengaluru", "source": "LinkedIn", "summary": "Ideal startup business finance role in Bengaluru matching target experience bracket.", "tip": "Startup financial planning", "gaps": "", "link": "https://in.linkedin.com/jobs/view/business-finance-manager-at-kapiva-4504998004", "hm_link": "https://www.google.com/search?q=site%3Alinkedin.com%2Fin+%22Kapiva%22+%28%22FP%26A%22+OR+%22Business+Finance%22+OR+%22Recruiter%22%29", "date": "2026-12-24"}, {"id": "J-29CF63", "score": 9, "tier": "Tier 1 — Apply Today", "title": "Finance Specialist", "company": "CBRE", "location": "Hyderabad, Telangana, India", "city": "Hyderabad", "source": "LinkedIn", "summary": "Direct finance role aligning well with CA and FP&A background in major Indian hub.", "tip": "FP&A, reporting workflow automation", "gaps": "", "link": "https://in.linkedin.com/jobs/view/finance-specialist-at-cbre-4506195305", "hm_link": "https://www.google.com/search?q=site%3Alinkedin.com%2Fin+%22CBRE%22+%28%22FP%26A%22+OR+%22Business+Finance%22+OR+%22Recruiter%22%29", "date": "2026-12-24"}, {"id": "J-3850C6", "score": 9, "tier": "Tier 1 — Apply Today", "title": "Business Finance (BFM)", "company": "Wipro", "location": "Bengaluru, Karnataka, India", "city": "Bengaluru", "source": "LinkedIn", "summary": "Direct Business Finance match at Wipro leveraging large-portfolio FP&A expertise.", "tip": "Business finance partnering", "gaps": "", "link": "https://in.linkedin.com/jobs/view/business-finance-bfm-at-wipro-4506812269", "hm_link": "https://www.google.com/search?q=site%3Alinkedin.com%2Fin+%22Wipro%22+%28%22FP%26A%22+OR+%22Business+Finance%22+OR+%22Recruiter%22%29", "date": "2026-12-28"}, {"id": "J-D14468", "score": 9, "tier": "Tier 1 — Apply Today", "title": "Associate- P&L", "company": "BNP Paribas", "location": "Bengaluru, Karnataka, India", "city": "Bengaluru", "source": "LinkedIn", "summary": "Excellent P&L associate role aligning perfectly with CA and Infosys FP&A experience.", "tip": "P&L management workflow", "gaps": "", "link": "https://in.linkedin.com/jobs/view/associate-p-l-at-bnp-paribas-4500008313", "hm_link": "https://www.google.com/search?q=site%3Alinkedin.com%2Fin+%22BNP+Paribas%22+%28%22FP%26A%22+OR+%22Business+Finance%22+OR+%22Recruiter%22%29", "date": "2026-12-31"}, {"id": "J-E8FE93", "score": 9, "tier": "Tier 1 — Apply Today", "title": "Business Finance Analyst", "company": "Ceragon Networks", "location": "Saraswati Vihar, Delhi, India", "city": "Saraswati Vihar", "source": "LinkedIn", "summary": "Direct business finance analyst role in Delhi matching target experience and skills.", "tip": "Business finance, margin analysis", "gaps": "", "link": "https://in.linkedin.com/jobs/view/business-finance-analyst-at-ceragon-networks-4507031211", "hm_link": "https://www.google.com/search?q=site%3Alinkedin.com%2Fin+%22Ceragon+Networks%22+%28%22FP%26A%22+OR+%22Business+Finance%22+OR+%22Recruiter%22%29", "date": "2026-12-29"}, {"id": "J-F1E632", "score": 9, "tier": "Tier 1 — Apply Today", "title": "Financial Planning & Analysis Professional", "company": "Umicore", "location": "Pune Division, Maharashtra, India", "city": "Pune", "source": "LinkedIn", "summary": "Great FP&A professional match in Pune for a qualified CA with workflow automation edge.", "tip": "FP&A, financial reporting, metrics", "gaps": "", "link": "https://in.linkedin.com/jobs/view/financial-planning-analysis-professional-at-umicore-4497421908", "hm_link": "https://www.google.com/search?q=site%3Alinkedin.com%2Fin+%22Umicore%22+%28%22FP%26A%22+OR+%22Business+Finance%22+OR+%22Recruiter%22%29", "date": "2026-12-29"}, {"id": "J-3DE309", "score": 9, "tier": "Tier 1 — Apply Today", "title": "Business Analyst (Commercial)", "company": "V-Guard", "location": "Mumbai(Thane West), India", "city": "Mumbai", "source": "Naukri", "summary": "Excellent commercial business analyst role in Mumbai matching candidate's FP&A and automation skill set.", "tip": "Commercial analysis, revenue reporting", "gaps": "", "link": "https://www.naukri.com/job-listings-business-analyst-commercial-v-guard-mumbai-2-to-7-years-311226008026", "hm_link": "https://www.google.com/search?q=site%3Alinkedin.com%2Fin+%22V-Guard%22+%28%22FP%26A%22+OR+%22Business+Finance%22+OR+%22Recruiter%22%29", "date": "2026-12-31"}, {"id": "J-F62A70", "score": 9, "tier": "Tier 1 — Apply Today", "title": "Finance Planning And Analysis", "company": "Aeries Technology", "location": "Mumbai(Prabhadevi), Mumbai Suburban, Mumbai (All Areas), India", "city": "Mumbai", "source": "Naukri", "summary": "Direct FP&A role in Mumbai matching qualification and experience level precisely.", "tip": "FP&A, financial modeling, budgeting", "gaps": "", "link": "https://www.naukri.com/job-listings-finance-planning-and-analysis-aeries-technology-mumbai-mumbai-suburban-mumbai-all-areas-3-to-5-years-011226012355", "hm_link": "https://www.google.com/search?q=site%3Alinkedin.com%2Fin+%22Aeries+Technology%22+%28%22FP%26A%22+OR+%22Business+Finance%22+OR+%22Recruiter%22%29", "date": "2026-12-30"}, {"id": "J-CD7066", "score": 9, "tier": "Tier 1 — Apply Today", "title": "Financial Plan & Analysis Analyst", "company": "Accenture", "location": "Gurugram, India", "city": "Gurugram", "source": "Naukri", "summary": "Exact match for FP&A analyst role at a major firm in preferred Gurugram location.", "tip": "Financial planning, variance analysis, forecasting", "gaps": "", "link": "https://www.naukri.com/job-listings-financial-plan-analysis-analyst-accenture-solutions-pvt-ltd-gurugram-3-to-5-years-301226920056", "hm_link": "https://www.google.com/search?q=site%3Alinkedin.com%2Fin+%22Accenture%22+%28%22FP%26A%22+OR+%22Business+Finance%22+OR+%22Recruiter%22%29", "date": "2026-12-30"}, {"id": "J-BC32A1", "score": 9, "tier": "Tier 1 — Apply Today", "title": "Assistant Manager - FP&A", "company": "Atidiv", "location": "Pune City, Maharashtra, India", "city": "Pune", "source": "LinkedIn", "summary": "Direct FP&A match for a qualified CA with ideal experience in a major hub.", "tip": "FP&A, AI automation, variance analysis", "gaps": "", "link": "https://in.linkedin.com/jobs/view/assistant-manager-fp-a-at-atidiv-4506231132", "hm_link": "https://www.google.com/search?q=site%3Alinkedin.com%2Fin+%22Atidiv%22+%28%22FP%26A%22+OR+%22Business+Finance%22+OR+%22Recruiter%22%29", "date": "2026-12-29"}, {"id": "J-0B44F8", "score": 9, "tier": "Tier 1 — Apply Today", "title": "External Reporting & FP&A", "company": "Metafin Cleantech Finance", "location": "Gurugram, India", "city": "Gurugram", "source": "Naukri", "summary": "Direct FP&A and external reporting match in Gurugram, ideal for a qualified CA.", "tip": "FP&A, external reporting, financial modeling", "gaps": "", "link": "https://www.naukri.com/job-listings-external-reporting-fp-a-metafin-cleantech-finance-gurugram-2-to-5-years-301226021496", "hm_link": "https://www.google.com/search?q=site%3Alinkedin.com%2Fin+%22Metafin+Cleantech+Finance%22+%28%22FP%26A%22+OR+%22Business+Finance%22+OR+%22Recruiter%22%29", "date": "2026-12-30"}, {"id": "J-3F9D3C", "score": 9, "tier": "Tier 1 — Apply Today", "title": "Financial Plan & Analysis Associate", "company": "Accenture services Pvt Ltd", "location": "Gurugram, Haryana, India", "city": "Gurugram", "source": "LinkedIn", "summary": "Excellent FP&A associate role matching candidate profile and experience level in Gurugram.", "tip": "Financial planning, reporting workflows, Excel", "gaps": "", "link": "https://in.linkedin.com/jobs/view/financial-plan-analysis-associate-at-accenture-services-pvt-ltd-4505270973", "hm_link": "https://www.google.com/search?q=site%3Alinkedin.com%2Fin+%22Accenture+services+Pvt+Ltd%22+%28%22FP%26A%22+OR+%22Business+Finance%22+OR+%22Recruiter%22%29", "date": "2026-12-26"}, {"id": "J-512A0D", "score": 8, "tier": "Tier 1 — Apply Today", "title": "Executive - SaT - National - SaT - TCF - Valuation - Mumbai", "company": "EY", "location": "Mumbai, Maharashtra, India", "city": "Mumbai", "source": "LinkedIn", "summary": "Strong valuation role in Mumbai matching candidate's articleship due diligence and valuation background.", "tip": "Valuation, financial modeling, transaction advisory", "gaps": "", "link": "https://in.linkedin.com/jobs/view/executive-sat-national-sat-tcf-valuation-mumbai-at-ey-4496827022", "hm_link": "https://www.google.com/search?q=site%3Alinkedin.com%2Fin+%22EY%22+%28%22FP%26A%22+OR+%22Business+Finance%22+OR+%22Recruiter%22%29", "date": "2026-12-29"}, {"id": "J-13378B", "score": 8, "tier": "Tier 1 — Apply Today", "title": "Consultant, Portfolio Valuation", "company": "Kroll", "location": "New Delhi, Delhi, India", "city": "Delhi NCR", "source": "LinkedIn", "summary": "Great match leveraging articleship valuation experience for a portfolio valuation consultant role in Delhi.", "tip": "Valuation, financial modeling, articleship due diligence", "gaps": "", "link": "https://in.linkedin.com/jobs/view/consultant-portfolio-valuation-at-kroll-4497433341", "hm_link": "https://www.google.com/search?q=site%3Alinkedin.com%2Fin+%22Kroll%22+%28%22FP%26A%22+OR+%22Business+Finance%22+OR+%22Recruiter%22%29", "date": "2026-12-29"}, {"id": "J-E74F6A", "score": 8, "tier": "Tier 1 — Apply Today", "title": "Consultant, Valuation Services", "company": "Kroll", "location": "Mumbai Metropolitan Region", "city": "Mumbai", "source": "LinkedIn", "summary": "Valuation services consultant role in Mumbai matches strong financial evaluation background.", "tip": "Valuation services, due diligence", "gaps": "", "link": "https://in.linkedin.com/jobs/view/consultant-valuation-services-at-kroll-4497466566", "hm_link": "https://www.google.com/search?q=site%3Alinkedin.com%2Fin+%22Kroll%22+%28%22FP%26A%22+OR+%22Business+Finance%22+OR+%22Recruiter%22%29", "date": "2026-12-31"}, {"id": "J-CF061C", "score": 8, "tier": "Tier 1 — Apply Today", "title": "Project Finance Analyst - CP&O", "company": "Hitachi Energy", "location": "Bengaluru, Karnataka, India", "city": "Bengaluru", "source": "LinkedIn", "summary": "Project finance analyst role in Bengaluru fitting candidate's corporate finance scope.", "tip": "Project finance, financial analysis", "gaps": "", "link": "https://in.linkedin.com/jobs/view/project-finance-analyst-cp-o-at-hitachi-energy-4491164074", "hm_link": "https://www.google.com/search?q=site%3Alinkedin.com%2Fin+%22Hitachi+Energy%22+%28%22FP%26A%22+OR+%22Business+Finance%22+OR+%22Recruiter%22%29", "date": "2026-12-31"}, {"id": "J-A4C32F", "score": 8, "tier": "Tier 1 — Apply Today", "title": "Finance Controlling Analyst - CP&O", "company": "Hitachi Energy", "location": "Bengaluru, Karnataka, India", "city": "Bengaluru", "source": "LinkedIn", "summary": "Strong controlling and analysis match in Bengaluru leveraging strategic finance expertise.", "tip": "Cost controlling, variance analysis", "gaps": "", "link": "https://in.linkedin.com/jobs/view/finance-controlling-analyst-cp-o-at-hitachi-energy-4482130438", "hm_link": "https://www.google.com/search?q=site%3Alinkedin.com%2Fin+%22Hitachi+Energy%22+%28%22FP%26A%22+OR+%22Business+Finance%22+OR+%22Recruiter%22%29", "date": "2026-12-26"}, {"id": "J-3AF66C", "score": 8, "tier": "Tier 1 — Apply Today", "title": "Financial Analyst", "company": "Pivot Apparel", "location": "Mumbai, Maharashtra, India", "city": "Mumbai", "source": "LinkedIn", "summary": "Good financial analyst role in Mumbai matching junior CA experience profile.", "tip": "Financial analysis, business partnering", "gaps": "", "link": "https://in.linkedin.com/jobs/view/financial-analyst-at-pivot-apparel-4506531476", "hm_link": "https://www.google.com/search?q=site%3Alinkedin.com%2Fin+%22Pivot+Apparel%22+%28%22FP%26A%22+OR+%22Business+Finance%22+OR+%22Recruiter%22%29", "date": "2026-12-31"}, {"id": "J-3F44F2", "score": 8, "tier": "Tier 1 — Apply Today", "title": "Finance Associate", "company": "RegisterKaro", "location": "Gurugram, Haryana, India", "city": "Gurugram", "source": "LinkedIn", "summary": "Good startup finance role in Gurugram matching target experience and commercial scope.", "tip": "Strategic commercial finance", "gaps": "", "link": "https://in.linkedin.com/jobs/view/finance-associate-at-registerkaro-4505241547", "hm_link": "https://www.google.com/search?q=site%3Alinkedin.com%2Fin+%22RegisterKaro%22+%28%22FP%26A%22+OR+%22Business+Finance%22+OR+%22Recruiter%22%29", "date": "2026-12-25"}, {"id": "J-417A21", "score": 8, "tier": "Tier 1 — Apply Today", "title": "Associate - Business Analyst-Reporting-MIS Reporting", "company": "EXL", "location": "Bengaluru, Karnataka, India", "city": "Bengaluru", "source": "LinkedIn", "summary": "Great match for MIS and reporting skills, well within experience limits in Bengaluru hub.", "tip": "MIS reporting automation", "gaps": "", "link": "https://in.linkedin.com/jobs/view/associate-business-analyst-reporting-mis-reporting-at-exl-4446723620", "hm_link": "https://www.google.com/search?q=site%3Alinkedin.com%2Fin+%22EXL%22+%28%22FP%26A%22+OR+%22Business+Finance%22+OR+%22Recruiter%22%29", "date": "2026-12-27"}, {"id": "J-836934", "score": 8, "tier": "Tier 1 — Apply Today", "title": "Financial Analyst", "company": "ENGIE India", "location": "Pune City, Maharashtra, India", "city": "Pune", "source": "LinkedIn", "summary": "Solid financial analyst match for early-career CA in Pune with corporate finance scope.", "tip": "Financial modeling, variance analysis", "gaps": "", "link": "https://in.linkedin.com/jobs/view/financial-analyst-at-engie-india-4498968482", "hm_link": "https://www.google.com/search?q=site%3Alinkedin.com%2Fin+%22ENGIE+India%22+%28%22FP%26A%22+OR+%22Business+Finance%22+OR+%22Recruiter%22%29", "date": "2026-12-31"}, {"id": "J-840D9C", "score": 8, "tier": "Tier 1 — Apply Today", "title": "Financial Analyst, Transaction Opinions / Fund Opinions / CVAS", "company": "Houlihan Lokey", "location": "Mumbai Metropolitan Region", "city": "Mumbai", "source": "LinkedIn", "summary": "Transaction opinions and valuation role matches CA articleship due diligence experience.", "tip": "Transaction opinions, valuation", "gaps": "", "link": "https://in.linkedin.com/jobs/view/financial-analyst-transaction-opinions-fund-opinions-cvas-at-houlihan-lokey-4482853821", "hm_link": "https://www.google.com/search?q=site%3Alinkedin.com%2Fin+%22Houlihan+Lokey%22+%28%22FP%26A%22+OR+%22Business+Finance%22+OR+%22Recruiter%22%29", "date": "2026-12-27"}, {"id": "J-D28A08", "score": 8, "tier": "Tier 1 — Apply Today", "title": "Senior Analyst Business Valuation J236", "company": "Jobaaj.com", "location": "Gurugram, Haryana, India", "city": "Gurugram", "source": "LinkedIn", "summary": "Valuation analyst role in Gurugram leveraging articleship valuation and due diligence background.", "tip": "Business valuation, financial modeling", "gaps": "", "link": "https://in.linkedin.com/jobs/view/senior-analyst-business-valuation-j236-at-jobaaj-com-4506524677", "hm_link": "https://www.google.com/search?q=site%3Alinkedin.com%2Fin+%22Jobaaj.com%22+%28%22FP%26A%22+OR+%22Business+Finance%22+OR+%22Recruiter%22%29", "date": "2026-12-31"}, {"id": "J-F6DBD9", "score": 8, "tier": "Tier 1 — Apply Today", "title": "Senior Financial Analyst - Ahmedabad, India", "company": "Qatar Airways", "location": "Greater Ahmedabad Area", "city": "Greater Ahmedabad Area", "source": "LinkedIn", "summary": "Senior Financial Analyst role in Ahmedabad fits target experience.", "tip": "Budgeting, variance analysis, forecasting", "gaps": "", "link": "https://in.linkedin.com/jobs/view/senior-financial-analyst-ahmedabad-india-at-qatar-airways-4506246045", "hm_link": "https://www.google.com/search?q=site%3Alinkedin.com%2Fin+%22Qatar+Airways%22+%28%22FP%26A%22+OR+%22Business+Finance%22+OR+%22Recruiter%22%29", "date": "2026-12-29"}, {"id": "J-A6776D", "score": 8, "tier": "Tier 1 — Apply Today", "title": "Financial Analyst", "company": "Momentive Software", "location": "Pune City, Maharashtra, India", "city": "Pune", "source": "LinkedIn", "summary": "Financial Analyst role in Pune aligns with CA qualifications.", "tip": "Financial modeling and analysis", "gaps": "", "link": "https://in.linkedin.com/jobs/view/financial-analyst-at-momentive-software-4500061486", "hm_link": "https://www.google.com/search?q=site%3Alinkedin.com%2Fin+%22Momentive+Software%22+%28%22FP%26A%22+OR+%22Business+Finance%22+OR+%22Recruiter%22%29", "date": "2026-12-31"}, {"id": "J-14F878", "score": 8, "tier": "Tier 1 — Apply Today", "title": "Financial Planning Analyst - Fp and , Business Finance, SAP", "company": "EduRun Group", "location": "Noida, Uttar Pradesh, India", "city": "Noida", "source": "LinkedIn", "summary": "Good business finance analyst role in Noida requiring SAP exposure.", "tip": "SAP and business finance", "gaps": "", "link": "https://in.linkedin.com/jobs/view/financial-planning-analyst-fp-and-business-finance-sap-at-edurun-group-4505854966", "hm_link": "https://www.google.com/search?q=site%3Alinkedin.com%2Fin+%22EduRun+Group%22+%28%22FP%26A%22+OR+%22Business+Finance%22+OR+%22Recruiter%22%29", "date": "2026-12-29"}, {"id": "J-214DF2", "score": 8, "tier": "Tier 1 — Apply Today", "title": "Corporate Finance Specialist", "company": "Nuvoco Vistas Corporation (Nuvoco)", "location": "Mumbai, India", "city": "Mumbai", "source": "Naukri", "summary": "Strong corporate finance role in Mumbai matching candidate's CA qualification and junior experience range.", "tip": "Corporate finance, financial modeling", "gaps": "", "link": "https://www.naukri.com/job-listings-corporate-finance-specialist-nuvoco-vistas-corporation-nuvoco-mumbai-5-to-7-years-311226013803", "hm_link": "https://www.google.com/search?q=site%3Alinkedin.com%2Fin+%22Nuvoco+Vistas+Corporation+%28Nuvoco%29%22+%28%22FP%26A%22+OR+%22Business+Finance%22+OR+%22Recruiter%22%29", "date": "2026-12-31"}, {"id": "J-108C22", "score": 8, "tier": "Tier 1 — Apply Today", "title": "Financial Research Analyst - Equity & Valuation (Fresher) J130", "company": "Jobaaj Com", "location": "Pune, Gurugram, Mumbai (All Areas), India", "city": "Pune", "source": "Naukri", "summary": "Great match for equity research and valuation leveraging articleship due diligence and financial analysis.", "tip": "Valuation and Financial Modeling", "gaps": "", "link": "https://www.naukri.com/job-listings-financial-research-analyst-equity-valuation-fresher-j130-jobaaj-com-pune-gurugram-mumbai-all-areas-0-to-2-years-241226028316", "hm_link": "https://www.google.com/search?q=site%3Alinkedin.com%2Fin+%22Jobaaj+Com%22+%28%22FP%26A%22+OR+%22Business+Finance%22+OR+%22Recruiter%22%29", "date": "2026-12-30"}, {"id": "J-386245", "score": 8, "tier": "Tier 1 — Apply Today", "title": "Analyst, Transaction Advisory Services", "company": "Kroll", "location": "Mumbai Metropolitan Region", "city": "Mumbai", "source": "LinkedIn", "summary": "Mumbai-based transaction advisory role directly fits CA articleship due diligence and valuation background.", "tip": "Transaction advisory, due diligence, valuation", "gaps": "", "link": "https://in.linkedin.com/jobs/view/analyst-transaction-advisory-services-at-kroll-4491167096", "hm_link": "https://www.google.com/search?q=site%3Alinkedin.com%2Fin+%22Kroll%22+%28%22FP%26A%22+OR+%22Business+Finance%22+OR+%22Recruiter%22%29", "date": "2026-12-31"}, {"id": "J-64CDB0", "score": 8, "tier": "Tier 1 — Apply Today", "title": "Financial Analyst", "company": "Metal Power Analytical", "location": "Mumbai(Marol), India", "city": "Mumbai", "source": "Naukri", "summary": "Direct financial analyst match in Mumbai, fitting candidate's experience and target domain well.", "tip": "Financial analysis, variance reporting, budgeting", "gaps": "", "link": "https://www.naukri.com/job-listings-financial-analyst-metal-power-analytical-mumbai-2-to-5-years-311226013043", "hm_link": "https://www.google.com/search?q=site%3Alinkedin.com%2Fin+%22Metal+Power+Analytical%22+%28%22FP%26A%22+OR+%22Business+Finance%22+OR+%22Recruiter%22%29", "date": "2026-12-31"}, {"id": "J-0DF4F3", "score": 8, "tier": "Tier 1 — Apply Today", "title": "Chartered Accountant", "company": "Thoucentric", "location": "Bengaluru, India", "city": "Bengaluru", "source": "Naukri", "summary": "Consulting-based Chartered Accountant role with exposure to strategic finance and business operations.", "tip": "Strategic Finance and Advisory", "gaps": "", "link": "https://www.naukri.com/job-listings-chartered-accountant-thoucentric-bengaluru-2-to-5-years-301226018921", "hm_link": "https://www.google.com/search?q=site%3Alinkedin.com%2Fin+%22Thoucentric%22+%28%22FP%26A%22+OR+%22Business+Finance%22+OR+%22Recruiter%22%29", "date": "2026-12-30"}, {"id": "J-62CC4E", "score": 8, "tier": "Tier 1 — Apply Today", "title": "Walk-in || Financial Analyst", "company": "eClerx", "location": "Thane, Navi Mumbai, Mumbai (All Areas), India", "city": "Mumbai", "source": "Naukri", "summary": "Strong financial analyst match in Mumbai, aligning well with CA and FP&A background.", "tip": "Financial analysis and reporting", "gaps": "", "link": "https://www.naukri.com/job-listings-financial-analyst-eclerx-thane-navi-mumbai-mumbai-all-areas-0-to-0-years-311226012643", "hm_link": "https://www.google.com/search?q=site%3Alinkedin.com%2Fin+%22eClerx%22+%28%22FP%26A%22+OR+%22Business+Finance%22+OR+%22Recruiter%22%29", "date": "2026-12-31"}, {"id": "J-BDB853", "score": 8, "tier": "Tier 1 — Apply Today", "title": "Finance Manager - Supply Chain", "company": "Visage Lines Personal Care", "location": "Gurugram, India", "city": "Gurugram", "source": "Naukri", "summary": "Strong business finance role aligning well with candidate's FP&A background and CA qualification.", "tip": "Supply chain finance, cost optimization", "gaps": "", "link": "https://www.naukri.com/job-listings-finance-manager-supply-chain-visage-lines-personal-care-gurugram-3-to-6-years-011226014160", "hm_link": "https://www.google.com/search?q=site%3Alinkedin.com%2Fin+%22Visage+Lines+Personal+Care%22+%28%22FP%26A%22+OR+%22Business+Finance%22+OR+%22Recruiter%22%29", "date": "2026-12-30"}, {"id": "J-F45ED1", "score": 8, "tier": "Tier 1 — Apply Today", "title": "Assistant Manager P&L", "company": "BNP Paribas", "location": "Mumbai, Maharashtra, India", "city": "Mumbai", "source": "LinkedIn", "summary": "Strong Mumbai P&L assistant manager role closely matching FP&A and business finance expertise.", "tip": "P&L management, financial analysis", "gaps": "", "link": "https://in.linkedin.com/jobs/view/assistant-manager-p-l-at-bnp-paribas-4500006302", "hm_link": "https://www.google.com/search?q=site%3Alinkedin.com%2Fin+%22BNP+Paribas%22+%28%22FP%26A%22+OR+%22Business+Finance%22+OR+%22Recruiter%22%29", "date": "2026-12-31"}, {"id": "J-9DD36D", "score": 8, "tier": "Tier 1 — Apply Today", "title": "I&P GN - Finance - Consultant- Planning & Performance Analysis", "company": "Accenture", "location": "Pune, India", "city": "Pune", "source": "Naukri", "summary": "Planning and performance analysis role in Pune fits candidate's $2Bn portfolio experience.", "tip": "Performance analysis, financial planning, metrics", "gaps": "", "link": "https://www.naukri.com/job-listings-i-p-gn-finance-consultant-planning-performance-analysis-accenture-solutions-pvt-ltd-pune-8-to-13-years-301226919724", "hm_link": "https://www.google.com/search?q=site%3Alinkedin.com%2Fin+%22Accenture%22+%28%22FP%26A%22+OR+%22Business+Finance%22+OR+%22Recruiter%22%29", "date": "2026-12-30"}, {"id": "J-6D85FD", "score": 8, "tier": "Tier 1 — Apply Today", "title": "Senior Consultant _ Business Consulting (Product Analyst FP&A)", "company": "Infosys", "location": "Hyderabad, India", "city": "Hyderabad", "source": "Naukri", "summary": "Combines FP&A expertise with product consulting, perfectly leveraging current Infosys experience.", "tip": "FP&A product analyst, workflow automation", "gaps": "", "link": "https://www.naukri.com/job-listings-senior-consultant-business-consulting-product-analyst-fp-a-infosys-limited-hyderabad-7-to-9-years-301226920930", "hm_link": "https://www.google.com/search?q=site%3Alinkedin.com%2Fin+%22Infosys%22+%28%22FP%26A%22+OR+%22Business+Finance%22+OR+%22Recruiter%22%29", "date": "2026-12-30"}, {"id": "J-930087", "score": 8, "tier": "Tier 1 — Apply Today", "title": "Associate - Financial Due Diligence", "company": "Riveron India", "location": "Bengaluru, Karnataka, India", "city": "Bengaluru", "source": "LinkedIn", "summary": "Bengaluru due diligence role perfectly aligns with candidate's 3-year CA articleship exposure.", "tip": "Financial due diligence, statutory audit", "gaps": "", "link": "https://in.linkedin.com/jobs/view/associate-financial-due-diligence-at-riveron-india-4399647822", "hm_link": "https://www.google.com/search?q=site%3Alinkedin.com%2Fin+%22Riveron+India%22+%28%22FP%26A%22+OR+%22Business+Finance%22+OR+%22Recruiter%22%29", "date": "2026-12-27"}, {"id": "J-6536A7", "score": 8, "tier": "Tier 1 — Apply Today", "title": "Financial Planning And Analysis Specialist - Hospitability Industry", "company": "Hector And Streak Consulting", "location": "Mumbai(Lower Parel), Mumbai Suburban, Mumbai (All Areas), India", "city": "Mumbai", "source": "Naukri", "summary": "Strong FP&A specialist match in Mumbai with relevant corporate finance exposure.", "tip": "FP&A, business finance, industry analysis", "gaps": "", "link": "https://www.naukri.com/job-listings-financial-planning-and-analysis-specialist-hospitability-industry-hector-and-streak-consulting-mumbai-mumbai-suburban-mumbai-all-areas-5-to-10-years-311226010056", "hm_link": "https://www.google.com/search?q=site%3Alinkedin.com%2Fin+%22Hector+And+Streak+Consulting%22+%28%22FP%26A%22+OR+%22Business+Finance%22+OR+%22Recruiter%22%29", "date": "2026-12-31"}, {"id": "J-83002A", "score": 8, "tier": "Tier 1 — Apply Today", "title": "Advanced Specialist, Controlling (Finance Business Partner)", "company": "HARMAN India", "location": "Bengaluru, Karnataka, India", "city": "Bengaluru", "source": "LinkedIn", "summary": "Controlling and business partnering role matching financial analysis and stakeholder management skills.", "tip": "Finance business partnering", "gaps": "", "link": "https://in.linkedin.com/jobs/view/advanced-specialist-controlling-finance-business-partner-at-harman-india-4497441037", "hm_link": "https://www.google.com/search?q=site%3Alinkedin.com%2Fin+%22HARMAN+India%22+%28%22FP%26A%22+OR+%22Business+Finance%22+OR+%22Recruiter%22%29", "date": "2026-12-29"}, {"id": "J-BC0406", "score": 8, "tier": "Tier 1 — Apply Today", "title": "Financial Analyst", "company": "JENOPTIK", "location": "Bengaluru, Karnataka, India", "city": "Bengaluru", "source": "LinkedIn", "summary": "Financial Analyst role in Bengaluru matches CA profile well.", "tip": "Financial analysis and forecasting", "gaps": "", "link": "https://in.linkedin.com/jobs/view/financial-analyst-at-jenoptik-4505347740", "hm_link": "https://www.google.com/search?q=site%3Alinkedin.com%2Fin+%22JENOPTIK%22+%28%22FP%26A%22+OR+%22Business+Finance%22+OR+%22Recruiter%22%29", "date": "2026-12-30"}, {"id": "J-10D900", "score": 8, "tier": "Tier 1 — Apply Today", "title": "Sr. Analyst- Financial Planning & Analysis", "company": "Eaton", "location": "Pune Division, Maharashtra, India", "city": "Pune", "source": "LinkedIn", "summary": "Good senior FP&A role match in Pune for a qualified CA.", "tip": "FP&A and financial modeling", "gaps": "", "link": "https://in.linkedin.com/jobs/view/sr-analyst-financial-planning-analysis-at-eaton-4462213637", "hm_link": "https://www.google.com/search?q=site%3Alinkedin.com%2Fin+%22Eaton%22+%28%22FP%26A%22+OR+%22Business+Finance%22+OR+%22Recruiter%22%29", "date": "2026-12-25"}, {"id": "J-AB1E1F", "score": 7, "tier": "Tier 2 — Worth Applying", "title": "Finance Associate", "company": "NTT DATA, Inc.", "location": "Mumbai Metropolitan Region", "city": "Mumbai", "source": "LinkedIn", "summary": "Solid finance associate position in Mumbai matching general corporate finance profile.", "tip": "Financial analysis and reporting", "gaps": "", "link": "https://in.linkedin.com/jobs/view/finance-associate-at-ntt-data-inc-4409286295", "hm_link": "https://www.google.com/search?q=site%3Alinkedin.com%2Fin+%22NTT+DATA%2C+Inc.%22+%28%22FP%26A%22+OR+%22Business+Finance%22+OR+%22Recruiter%22%29", "date": "2026-12-29"}, {"id": "J-96F919", "score": 7, "tier": "Tier 2 — Worth Applying", "title": "Associate - Forwarding Finance - Global Service Centre", "company": "DP World", "location": "Maharashtra, India", "city": "Maharashtra", "source": "LinkedIn", "summary": "Relevant global service center finance role suitable for early-career CA profile.", "tip": "Global financial operations", "gaps": "", "link": "https://in.linkedin.com/jobs/view/associate-forwarding-finance-global-service-centre-at-dp-world-4506300470", "hm_link": "https://www.google.com/search?q=site%3Alinkedin.com%2Fin+%22DP+World%22+%28%22FP%26A%22+OR+%22Business+Finance%22+OR+%22Recruiter%22%29", "date": "2026-12-24"}, {"id": "J-627B4A", "score": 7, "tier": "Tier 2 — Worth Applying", "title": "R&D Pipeline Valuation Analyst", "company": "Elanco", "location": "Bengaluru, Karnataka, India", "city": "Bengaluru", "source": "LinkedIn", "summary": "Bengaluru-based valuation role leveraging financial analysis and CA articleship background nicely.", "tip": "Pipeline valuation, financial modeling", "gaps": "", "link": "https://in.linkedin.com/jobs/view/r-d-pipeline-valuation-analyst-at-elanco-4446211970", "hm_link": "https://www.google.com/search?q=site%3Alinkedin.com%2Fin+%22Elanco%22+%28%22FP%26A%22+OR+%22Business+Finance%22+OR+%22Recruiter%22%29", "date": "2026-12-28"}, {"id": "J-CF7F1A", "score": 7, "tier": "Tier 2 — Worth Applying", "title": "In charge-Financial MIS (Dy. Manager/Manager)", "company": "RICO JINFEI WHEELS LTD - DHARUHERA, HARYNA", "location": "Dharuhera, India", "city": "Dharuhera", "source": "Naukri", "summary": "Good MIS and financial reporting role matching CA background and experience.", "tip": "Financial MIS and reporting", "gaps": "", "link": "https://www.naukri.com/job-listings-in-charge-financial-mis-dy-manager-manager-rico-jinfei-wheels-ltd-dharuhera-haryna-dharuhera-7-to-10-years-311226013378", "hm_link": "https://www.google.com/search?q=site%3Alinkedin.com%2Fin+%22RICO+JINFEI+WHEELS+LTD+-+DHARUHERA%2C+HARYNA%22+%28%22FP%26A%22+OR+%22Business+Finance%22+OR+%22Recruiter%22%29", "date": "2026-12-31"}, {"id": "J-D6C352", "score": 7, "tier": "Tier 2 — Worth Applying", "title": "Senior Finance Analyst", "company": "CBRE", "location": "Hyderabad, Telangana, India", "city": "Hyderabad", "source": "LinkedIn", "summary": "Senior analyst title is acceptable, aligning well with financial analysis background.", "tip": "Financial analysis and modeling", "gaps": "", "link": "https://in.linkedin.com/jobs/view/senior-finance-analyst-at-cbre-4506302152", "hm_link": "https://www.google.com/search?q=site%3Alinkedin.com%2Fin+%22CBRE%22+%28%22FP%26A%22+OR+%22Business+Finance%22+OR+%22Recruiter%22%29", "date": "2026-12-24"}, {"id": "J-CD8B60", "score": 7, "tier": "Tier 2 — Worth Applying", "title": "Treasury Cash Management Analyst - EAME", "company": "ExxonMobil India Careers", "location": "Bengaluru, Karnataka, India", "city": "Bengaluru", "source": "LinkedIn", "summary": "Strong MNC cash management role in Bengaluru matching target experience and skillset.", "tip": "Cash management, liquidity forecasting", "gaps": "", "link": "https://in.linkedin.com/jobs/view/treasury-cash-management-analyst-eame-at-exxonmobil-india-careers-4430928705", "hm_link": "https://www.google.com/search?q=site%3Alinkedin.com%2Fin+%22ExxonMobil+India+Careers%22+%28%22FP%26A%22+OR+%22Business+Finance%22+OR+%22Recruiter%22%29", "date": "2026-12-29"}, {"id": "J-946552", "score": 7, "tier": "Tier 2 — Worth Applying", "title": "Senior Treasury Analyst", "company": "Hitachi Energy", "location": "Bengaluru, Karnataka, India", "city": "Bengaluru", "source": "LinkedIn", "summary": "Good treasury role in major hub, but senior title asks for slightly more experience.", "tip": "Cash flow forecasting, liquidity management", "gaps": "", "link": "https://in.linkedin.com/jobs/view/senior-treasury-analyst-at-hitachi-energy-4490329288", "hm_link": "https://www.google.com/search?q=site%3Alinkedin.com%2Fin+%22Hitachi+Energy%22+%28%22FP%26A%22+OR+%22Business+Finance%22+OR+%22Recruiter%22%29", "date": "2026-12-25"}, {"id": "J-E82216", "score": 7, "tier": "Tier 2 — Worth Applying", "title": "Treasury Analyst", "company": "Aleph", "location": "Mumbai Metropolitan Region", "city": "Mumbai", "source": "LinkedIn", "summary": "Treasury analyst role in Mumbai matches the target scope and fits the candidate's CA profile.", "tip": "Treasury operations, cash flow forecasting", "gaps": "", "link": "https://in.linkedin.com/jobs/view/treasury-analyst-at-aleph-4497150010", "hm_link": "https://www.google.com/search?q=site%3Alinkedin.com%2Fin+%22Aleph%22+%28%22FP%26A%22+OR+%22Business+Finance%22+OR+%22Recruiter%22%29", "date": "2026-12-31"}, {"id": "J-E830FF", "score": 7, "tier": "Tier 2 — Worth Applying", "title": "Financial Analyst - Information Memorandum, Teasers, Pitch Books", "company": "PRP Professional Edge Associates Pvt Ltd", "location": "Navi Mumbai, Maharashtra, India", "city": "Navi Mumbai", "source": "LinkedIn", "summary": "Navi Mumbai financial analyst role matches corporate finance and valuation skill set well.", "tip": "Information memorandum, financial modeling, valuation", "gaps": "", "link": "https://in.linkedin.com/jobs/view/financial-analyst-information-memorandum-teasers-pitch-books-at-prp-professional-edge-associates-pvt-ltd-4506298874", "hm_link": "https://www.google.com/search?q=site%3Alinkedin.com%2Fin+%22PRP+Professional+Edge+Associates+Pvt+Ltd%22+%28%22FP%26A%22+OR+%22Business+Finance%22+OR+%22Recruiter%22%29", "date": "2026-12-30"}, {"id": "J-FF7302", "score": 7, "tier": "Tier 2 — Worth Applying", "title": "Treasury Analyst", "company": "Optimas International", "location": "Pune City, Maharashtra, India", "city": "Pune", "source": "LinkedIn", "summary": "Solid treasury analyst match fitting the candidate's target experience range in Pune.", "tip": "Working capital, cash reporting", "gaps": "", "link": "https://in.linkedin.com/jobs/view/treasury-analyst-at-optimas-international-4491290466", "hm_link": "https://www.google.com/search?q=site%3Alinkedin.com%2Fin+%22Optimas+International%22+%28%22FP%26A%22+OR+%22Business+Finance%22+OR+%22Recruiter%22%29", "date": "2026-12-28"}, {"id": "J-0D98BF", "score": 7, "tier": "Tier 2 — Worth Applying", "title": "MIS and bussiness automation Executive", "company": "V S ENTERPRISES", "location": "Jaipur(Nirman Nagar), India", "city": "Jaipur(Nirman Nagar)", "source": "Naukri", "summary": "Strong match leveraging candidate's Excel automation and MIS reporting skills.", "tip": "Excel automation and MIS", "gaps": "", "link": "https://www.naukri.com/job-listings-mis-and-bussiness-automation-executive-v-s-enterprises-jaipur-0-to-3-years-101226034204", "hm_link": "https://www.google.com/search?q=site%3Alinkedin.com%2Fin+%22V+S+ENTERPRISES%22+%28%22FP%26A%22+OR+%22Business+Finance%22+OR+%22Recruiter%22%29", "date": "2026-12-31"}, {"id": "J-007E4A", "score": 7, "tier": "Tier 2 — Worth Applying", "title": "CA Fresher", "company": "Infosys", "location": "Bengaluru, India", "city": "Bengaluru", "source": "Naukri", "summary": "Internal CA fresher role at Infosys offering potential entry into corporate finance or reporting.", "tip": "Chartered Accountant and Reporting", "gaps": "", "link": "https://www.naukri.com/job-listings-ca-fresher-infosys-limited-bengaluru-0-to-5-years-301226923446", "hm_link": "https://www.google.com/search?q=site%3Alinkedin.com%2Fin+%22Infosys%22+%28%22FP%26A%22+OR+%22Business+Finance%22+OR+%22Recruiter%22%29", "date": "2026-12-30"}, {"id": "J-D0C0FD", "score": 7, "tier": "Tier 2 — Worth Applying", "title": "Hiring For Freshers in Advisory - Motilal Oswal (Pune & ROM)", "company": "Motilal Oswal Financial Services (MOFSL)", "location": "Pimpri-Chinchwad, Nashik, Pune, India", "city": "Pimpri-Chinchwad", "source": "Naukri", "summary": "Advisory role at Motilal Oswal is a good match for a young CA.", "tip": "Financial advisory and valuation", "gaps": "", "link": "https://www.naukri.com/job-listings-hiring-for-freshers-in-advisory-motilal-oswal-pune-rom-motilal-oswal-financial-services-mofsl-pimpri-chinchwad-nashik-pune-0-to-1-years-311226011202", "hm_link": "https://www.google.com/search?q=site%3Alinkedin.com%2Fin+%22Motilal+Oswal+Financial+Services+%28MOFSL%29%22+%28%22FP%26A%22+OR+%22Business+Finance%22+OR+%22Recruiter%22%29", "date": "2026-12-31"}, {"id": "J-7F3501", "score": 7, "tier": "Tier 2 — Worth Applying", "title": "Financial Plan & Analysis Senior Analyst", "company": "Accenture", "location": "Gurugram, India", "city": "Gurugram", "source": "Naukri", "summary": "Senior analyst level matches experience well, offering strong corporate finance alignment.", "tip": "Financial analytics, budgeting, revenue metrics", "gaps": "", "link": "https://www.naukri.com/job-listings-financial-plan-analysis-senior-analyst-accenture-solutions-pvt-ltd-gurugram-5-to-8-years-301226920055", "hm_link": "https://www.google.com/search?q=site%3Alinkedin.com%2Fin+%22Accenture%22+%28%22FP%26A%22+OR+%22Business+Finance%22+OR+%22Recruiter%22%29", "date": "2026-12-30"}, {"id": "J-DEF4E0", "score": 7, "tier": "Tier 2 — Worth Applying", "title": "Hiring: Manger - Finance | Qualified CA | Manufacturing _Bangalore", "company": "BVR People Consulting", "location": "Bengaluru, India", "city": "Bengaluru", "source": "Naukri", "summary": "Managerial finance role in Bangalore requiring qualified CA; slightly senior but viable.", "tip": "Manufacturing finance, budgeting, variance analysis", "gaps": "", "link": "https://www.naukri.com/job-listings-hiring-manger-finance-qualified-ca-manufacturing-bangalore-bvr-people-consulting-bengaluru-5-to-10-years-231226027977", "hm_link": "https://www.google.com/search?q=site%3Alinkedin.com%2Fin+%22BVR+People+Consulting%22+%28%22FP%26A%22+OR+%22Business+Finance%22+OR+%22Recruiter%22%29", "date": "2026-12-30"}, {"id": "J-2B3B1C", "score": 7, "tier": "Tier 2 — Worth Applying", "title": "Treasury Analyst | India", "company": "EBANX", "location": "Mumbai Metropolitan Region", "city": "Mumbai", "source": "LinkedIn", "summary": "Good Mumbai-based treasury role aligning with CA qualification and target experience limits.", "tip": "Cash positioning, banking operations", "gaps": "", "link": "https://in.linkedin.com/jobs/view/treasury-analyst-india-at-ebanx-4412917274", "hm_link": "https://www.google.com/search?q=site%3Alinkedin.com%2Fin+%22EBANX%22+%28%22FP%26A%22+OR+%22Business+Finance%22+OR+%22Recruiter%22%29", "date": "2026-12-27"}, {"id": "J-BEF9EA", "score": 7, "tier": "Tier 2 — Worth Applying", "title": "Treasury Analyst", "company": "Check Point Software", "location": "Bengaluru, Karnataka, India", "city": "Bengaluru", "source": "LinkedIn", "summary": "Suitable tech sector treasury analyst position located in Bengaluru within experience scope.", "tip": "Treasury operations, variance analysis", "gaps": "", "link": "https://in.linkedin.com/jobs/view/treasury-analyst-at-check-point-software-4498298466", "hm_link": "https://www.google.com/search?q=site%3Alinkedin.com%2Fin+%22Check+Point+Software%22+%28%22FP%26A%22+OR+%22Business+Finance%22+OR+%22Recruiter%22%29", "date": "2026-12-25"}, {"id": "J-C8118E", "score": 7, "tier": "Tier 2 — Worth Applying", "title": "Treasury Analyst", "company": "Novotech", "location": "Bengaluru, Karnataka, India", "city": "Bengaluru", "source": "LinkedIn", "summary": "Standard treasury analyst role in Bengaluru matching candidate's post-qualification profile.", "tip": "Cash flow, financial reporting", "gaps": "", "link": "https://in.linkedin.com/jobs/view/treasury-analyst-at-novotech-4498137532", "hm_link": "https://www.google.com/search?q=site%3Alinkedin.com%2Fin+%22Novotech%22+%28%22FP%26A%22+OR+%22Business+Finance%22+OR+%22Recruiter%22%29", "date": "2026-12-24"}, {"id": "J-EFDD69", "score": 7, "tier": "Tier 2 — Worth Applying", "title": "Associate - Investment Banking", "company": "Emkay Global Financial Services Ltd", "location": "Mumbai Metropolitan Region", "city": "Mumbai", "source": "LinkedIn", "summary": "Investment banking associate role in Mumbai aligns with target corporate finance scope for CAs.", "tip": "Financial modeling, valuation, pitch books", "gaps": "", "link": "https://in.linkedin.com/jobs/view/associate-investment-banking-at-emkay-global-financial-services-ltd-4478266618", "hm_link": "https://www.google.com/search?q=site%3Alinkedin.com%2Fin+%22Emkay+Global+Financial+Services+Ltd%22+%28%22FP%26A%22+OR+%22Business+Finance%22+OR+%22Recruiter%22%29", "date": "2026-12-31"}, {"id": "J-0446D2", "score": 6, "tier": "Tier 2 — Worth Applying", "title": "Finance Services Analyst II", "company": "Conduent", "location": "Bengaluru, India", "city": "Bengaluru", "source": "Naukri", "summary": "Finance services analyst role offering a partial match for general corporate finance tasks.", "tip": "Financial analysis, process reporting", "gaps": "", "link": "https://www.naukri.com/job-listings-finance-services-analyst-ii-conduent-business-services-india-llp-bengaluru-10-to-11-years-311226914013", "hm_link": "https://www.google.com/search?q=site%3Alinkedin.com%2Fin+%22Conduent%22+%28%22FP%26A%22+OR+%22Business+Finance%22+OR+%22Recruiter%22%29", "date": "2026-12-31"}, {"id": "J-4637FD", "score": 6, "tier": "Tier 2 — Worth Applying", "title": "Digital Manager_ Performance & Business Analytics", "company": "Olectra Greentech", "location": "Hyderabad, India", "city": "Hyderabad", "source": "Naukri", "summary": "Digital analytics focus is a partial match, though it leverages reporting and workflow skills.", "tip": "Business analytics, performance metrics, reporting", "gaps": "", "link": "https://www.naukri.com/job-listings-digital-manager-performance-business-analytics-olectra-greentech-hyderabad-8-to-12-years-011226016471", "hm_link": "https://www.google.com/search?q=site%3Alinkedin.com%2Fin+%22Olectra+Greentech%22+%28%22FP%26A%22+OR+%22Business+Finance%22+OR+%22Recruiter%22%29", "date": "2026-12-31"}, {"id": "J-6D89F4", "score": 6, "tier": "Tier 2 — Worth Applying", "title": "Senior Analyst – Treasury", "company": "DESRI", "location": "Hyderabad, Telangana, India", "city": "Hyderabad", "source": "LinkedIn", "summary": "Senior treasury analyst role in Hyderabad slightly above ideal experience level but relevant.", "tip": "Financial modeling, treasury analytics", "gaps": "", "link": "https://in.linkedin.com/jobs/view/senior-analyst-%E2%80%93-treasury-at-desri-4444855263", "hm_link": "https://www.google.com/search?q=site%3Alinkedin.com%2Fin+%22DESRI%22+%28%22FP%26A%22+OR+%22Business+Finance%22+OR+%22Recruiter%22%29", "date": "2026-12-25"}, {"id": "J-B7B474", "score": 6, "tier": "Tier 2 — Worth Applying", "title": "Senior Project Accounting Analyst - PMO", "company": "Ramboll", "location": "Gurugram, India", "city": "Gurugram", "source": "Naukri", "summary": "Project accounting and PMO role in Gurugram, offering partial overlap with business finance metrics.", "tip": "Project accounting, financial analysis", "gaps": "", "link": "https://www.naukri.com/job-listings-senior-project-accounting-analyst-pmo-ramboll-gurugram-4-to-8-years-311226011217", "hm_link": "https://www.google.com/search?q=site%3Alinkedin.com%2Fin+%22Ramboll%22+%28%22FP%26A%22+OR+%22Business+Finance%22+OR+%22Recruiter%22%29", "date": "2026-12-31"}, {"id": "J-916C83", "score": 6, "tier": "Tier 2 — Worth Applying", "title": "Wealth Bank - ISO (GISO) Business Analyst", "company": "Centre For Recruitment & Selection", "location": "Hyderabad, Pune, Bengaluru, India", "city": "Hyderabad", "source": "Naukri", "summary": "Business Analyst role offering decent corporate finance exposure in major Indian hubs.", "tip": "Business analysis and reporting", "gaps": "", "link": "https://www.naukri.com/job-listings-wealth-bank-iso-giso-business-analyst-centre-for-recruitment-selection-hyderabad-pune-bengaluru-10-to-20-years-261226007370", "hm_link": "https://www.google.com/search?q=site%3Alinkedin.com%2Fin+%22Centre+For+Recruitment+%26+Selection%22+%28%22FP%26A%22+OR+%22Business+Finance%22+OR+%22Recruiter%22%29", "date": "2026-12-31"}, {"id": "J-C814F1", "score": 6, "tier": "Tier 2 — Worth Applying", "title": "Senior Treasury Analyst", "company": "Technogen India Pvt. Ltd.", "location": "Hyderabad, Telangana, India", "city": "Hyderabad", "source": "LinkedIn", "summary": "Senior treasury role in Hyderabad requiring slightly more years than the candidate possesses.", "tip": "Risk management, cash forecasting", "gaps": "", "link": "https://in.linkedin.com/jobs/view/senior-treasury-analyst-at-technogen-india-pvt-ltd-4506531145", "hm_link": "https://www.google.com/search?q=site%3Alinkedin.com%2Fin+%22Technogen+India+Pvt.+Ltd.%22+%28%22FP%26A%22+OR+%22Business+Finance%22+OR+%22Recruiter%22%29", "date": "2026-12-31"}, {"id": "J-6876F4", "score": 6, "tier": "Tier 2 — Worth Applying", "title": "Deputy Manager - Finance & Accounts", "company": "Adani Total Gas", "location": "Ahmedabad, Gujarat, India", "city": "Ahmedabad", "source": "LinkedIn", "summary": "Deputy manager role combining finance and accounts, slightly broad but fits location and CA background.", "tip": "Financial accounting, MIS reporting", "gaps": "", "link": "https://in.linkedin.com/jobs/view/deputy-manager-finance-accounts-at-adani-total-gas-4456212532", "hm_link": "https://www.google.com/search?q=site%3Alinkedin.com%2Fin+%22Adani+Total+Gas%22+%28%22FP%26A%22+OR+%22Business+Finance%22+OR+%22Recruiter%22%29", "date": "2026-12-29"}, {"id": "J-341675", "score": 6, "tier": "Tier 2 — Worth Applying", "title": "Finance Associate, Gurugram", "company": "Ground Zero", "location": "Gurugram, Haryana, India", "city": "Gurugram", "source": "LinkedIn", "summary": "Broad finance associate role in Gurugram, partial FP&A match.", "tip": "Financial operations and reporting", "gaps": "", "link": "https://in.linkedin.com/jobs/view/finance-associate-gurugram-at-ground-zero-4505087675", "hm_link": "https://www.google.com/search?q=site%3Alinkedin.com%2Fin+%22Ground+Zero%22+%28%22FP%26A%22+OR+%22Business+Finance%22+OR+%22Recruiter%22%29", "date": "2026-12-29"}];
   const SUPABASE_URL = "https://uwotxlxptontmcckpewo.supabase.co";
   const SUPABASE_KEY = "sb_publishable_ig3btm4eSL00BkTXhTczvQ_VI3SMwyd";
   const REST_URL = `${SUPABASE_URL}/rest/v1/job_statuses`;
-
   const HEADERS = {
     "apikey": SUPABASE_KEY,
     "Content-Type": "application/json",
     "Prefer": "resolution=merge-duplicates"
   };
-  if (SUPABASE_KEY.startsWith("eyJ")) {
-    HEADERS["Authorization"] = `Bearer ${SUPABASE_KEY}`;
-  }
+  if (SUPABASE_KEY.startsWith("eyJ")) HEADERS["Authorization"] = `Bearer ${SUPABASE_KEY}`;
 
+  const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
   let statusMap = {};
+  let timeMap = {};
   let activeFilter = "active";
+  let activeView = "cards";
+  let selectedJob = null;
+  let charts = {};
+
+  function sourceBadge(src) {
+    const s = (src || "").toLowerCase();
+    if (s.includes("linkedin")) return `<span class="src-badge src-linkedin">LinkedIn</span>`;
+    if (s.includes("naukri")) return `<span class="src-badge src-naukri">Naukri</span>`;
+    if (s.includes("indeed")) return `<span class="src-badge src-indeed">Indeed</span>`;
+    if (s.includes("glassdoor")) return `<span class="src-badge src-glassdoor">Glassdoor</span>`;
+    if (s.includes("wellfound") || s.includes("startup")) return `<span class="src-badge src-startup">Startup</span>`;
+    if (s.includes("career") || s.includes("open web")) return `<span class="src-badge src-career">Career Page</span>`;
+    return `<span class="src-badge tag">${src}</span>`;
+  }
 
   function setBadge(text, isErr = false) {
     const el = document.getElementById("syncBadge");
@@ -239,111 +602,356 @@
     el.className = isErr ? "sync-badge err" : "sync-badge";
   }
 
+  function isFollowUpDue(jobId) {
+    if (statusMap[jobId] !== "Applied") return false;
+    const ts = timeMap[jobId];
+    return ts ? (Date.now() - new Date(ts).getTime()) >= SEVEN_DAYS_MS : false;
+  }
+
   async function loadStatuses() {
     try {
-      const res = await fetch(`${REST_URL}?select=job_id,status`, { headers: HEADERS });
+      const res = await fetch(`${REST_URL}?select=job_id,status,updated_at`, { headers: HEADERS });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const rows = await res.json();
-      statusMap = {};
-      rows.forEach(r => { statusMap[r.job_id] = r.status; });
+      statusMap = {}; timeMap = {};
+      rows.forEach(r => {
+        statusMap[r.job_id] = r.status;
+        if (r.updated_at) timeMap[r.job_id] = r.updated_at;
+      });
       setBadge("Live Synced");
-      render();
+      renderAll();
     } catch (e) {
-      console.error("Supabase load error:", e);
+      console.error(e);
       setBadge("Offline / Error", true);
-      render();
+      renderAll();
     }
   }
 
   async function updateStatus(jobId, newStatus) {
+    const nowIso = new Date().toISOString();
     statusMap[jobId] = newStatus;
-    render();
+    timeMap[jobId] = nowIso;
+    renderAll();
     setBadge("Saving...");
     try {
       const res = await fetch(REST_URL, {
         method: "POST",
         headers: HEADERS,
-        body: JSON.stringify({
-          job_id: jobId,
-          status: newStatus,
-          updated_at: new Date().toISOString()
-        })
+        body: JSON.stringify({ job_id: jobId, status: newStatus, updated_at: nowIso })
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       setBadge("Live Synced");
     } catch (e) {
-      console.error("Supabase save error:", e);
+      console.error(e);
       setBadge("Save Failed", true);
     }
   }
 
-  function render() {
+  function getFiltered() {
     const q = document.getElementById("search").value.toLowerCase().trim();
-    const list = document.getElementById("list");
+    const city = document.getElementById("cityFilter").value;
+    const src = document.getElementById("sourceFilter").value;
+    const sortBy = document.getElementById("sortBy").value;
 
-    const appliedTotal = JOBS.filter(j => statusMap[j.id] === "Applied").length;
-    const savedTotal = JOBS.filter(j => statusMap[j.id] === "Saved").length;
-    document.getElementById("appliedCount").textContent = appliedTotal;
-    document.getElementById("savedCount").textContent = savedTotal;
-
-    const filtered = JOBS.filter(j => {
+    const list = JOBS.filter(j => {
       const st = statusMap[j.id] || "New";
-      if (activeFilter === "active" && (st === "Applied" || st === "Skip")) return false;
-      if (activeFilter === "t1" && !j.tier.includes("Tier 1")) return false;
-      if (activeFilter === "t2" && !j.tier.includes("Tier 2")) return false;
-      if (activeFilter === "saved" && st !== "Saved") return false;
-      if (activeFilter === "applied" && st !== "Applied") return false;
-
-      if (!q) return true;
-      return (j.title + " " + j.company + " " + j.location + " " + j.id + " " + j.source).toLowerCase().includes(q);
+      if (activeView !== "kanban") {
+        if (activeFilter === "active" && (st === "Applied" || st === "Skip")) return false;
+        if (activeFilter === "t1" && !j.tier.includes("Tier 1")) return false;
+        if (activeFilter === "t2" && !j.tier.includes("Tier 2")) return false;
+        if (activeFilter === "saved" && st !== "Saved") return false;
+        if (activeFilter === "applied" && st !== "Applied") return false;
+        if (activeFilter === "followup" && !isFollowUpDue(j.id)) return false;
+      }
+      if (city && j.city !== city) return false;
+      if (src && j.source !== src) return false;
+      if (q && !(j.title + " " + j.company + " " + j.location + " " + j.id + " " + j.gaps + " " + j.source).toLowerCase().includes(q)) return false;
+      return true;
     });
 
-    if (!filtered.length) {
-      list.innerHTML = '<div class="empty">No matching jobs in this view.</div>';
-      return;
-    }
+    list.sort((a, b) => {
+      if (sortBy === "date") return (b.date || "").localeCompare(a.date || "");
+      if (sortBy === "company") return a.company.localeCompare(b.company);
+      return b.score - a.score;
+    });
+    return list;
+  }
 
-    list.innerHTML = filtered.map(j => {
-      const st = statusMap[j.id] || "New";
-      const badgeClass = j.tier.includes("Tier 1") ? "b-t1" : "b-t2";
-      const cardClass = st === "Applied" ? "card is-applied" : (st === "Skip" ? "card is-skip" : "card");
-      const tipHtml = j.tip && j.tip !== "Skip" ? `<div class="tip"><strong>Resume tip:</strong> ${j.tip}</div>` : "";
-      return `
-        <div class="${cardClass}">
-          <div class="card-top">
-            <div>
-              <div class="title">${j.title}</div>
-              <div class="company">${j.company}</div>
+  function renderCharts() {
+    const t1 = JOBS.filter(j => j.tier.includes("Tier 1")).length;
+    const t2 = JOBS.filter(j => j.tier.includes("Tier 2")).length;
+    const cntNew = JOBS.filter(j => (statusMap[j.id] || "New") === "New").length;
+    const cntSaved = JOBS.filter(j => statusMap[j.id] === "Saved").length;
+    const cntApplied = JOBS.filter(j => statusMap[j.id] === "Applied").length;
+    const cntDue = JOBS.filter(j => isFollowUpDue(j.id)).length;
+
+    document.getElementById("kActive").textContent = cntNew + cntSaved;
+    document.getElementById("kT1").textContent = t1;
+    document.getElementById("kSaved").textContent = cntSaved;
+    document.getElementById("kApplied").textContent = cntApplied;
+    document.getElementById("kDue").textContent = cntDue;
+
+    const cityCounts = {};
+    JOBS.forEach(j => { cityCounts[j.city] = (cityCounts[j.city] || 0) + 1; });
+    const topCities = Object.entries(cityCounts).sort((a, b) => b[1] - a[1]).slice(0, 6);
+    const barPalette = ["#4f46e5", "#0ea5e9", "#10b981", "#f59e0b", "#ec4899", "#8b5cf6"];
+
+    const commonOpts = {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { labels: { color: "#475569", boxWidth: 10, font: { size: 11, weight: "600" } } } }
+    };
+
+    if (charts.tier) charts.tier.destroy();
+    charts.tier = new Chart(document.getElementById("tierChart"), {
+      type: "doughnut",
+      data: {
+        labels: ["Tier 1 (8–10)", "Tier 2 (6–7)"],
+        datasets: [{ data: [t1, t2], backgroundColor: ["#10b981", "#f59e0b"], borderColor: "#ffffff", borderWidth: 3 }]
+      },
+      options: { ...commonOpts, cutout: "66%" }
+    });
+
+    if (charts.city) charts.city.destroy();
+    charts.city = new Chart(document.getElementById("cityChart"), {
+      type: "bar",
+      data: {
+        labels: topCities.map(x => x[0]),
+        datasets: [{
+          label: "Roles",
+          data: topCities.map(x => x[1]),
+          backgroundColor: topCities.map((_, i) => barPalette[i % barPalette.length]),
+          borderRadius: 7
+        }]
+      },
+      options: {
+        ...commonOpts,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { ticks: { color: "#475569", font: { size: 10, weight: "600" } }, grid: { display: false } },
+          y: { ticks: { color: "#64748b", precision: 0 }, grid: { color: "#e2e8f0" } }
+        },
+        onClick: (_, els) => {
+          if (!els.length) return;
+          const clicked = topCities[els[0].index][0];
+          const sel = document.getElementById("cityFilter");
+          sel.value = sel.value === clicked ? "" : clicked;
+          renderAll();
+        }
+      }
+    });
+
+    if (charts.funnel) charts.funnel.destroy();
+    charts.funnel = new Chart(document.getElementById("funnelChart"), {
+      type: "bar",
+      data: {
+        labels: ["New", "Saved", "Applied", "Due"],
+        datasets: [{ data: [cntNew, cntSaved, cntApplied, cntDue], backgroundColor: ["#6366f1", "#f59e0b", "#10b981", "#ec4899"], borderRadius: 7 }]
+      },
+      options: {
+        ...commonOpts,
+        indexAxis: "y",
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { ticks: { color: "#64748b", precision: 0 }, grid: { color: "#e2e8f0" } },
+          y: { ticks: { color: "#334155", font: { size: 11, weight: "600" } }, grid: { display: false } }
+        }
+      }
+    });
+  }
+
+  function renderContent() {
+    const items = getFiltered();
+    const root = document.getElementById("content");
+
+    if (activeView === "cards") {
+      if (!items.length) {
+        root.innerHTML = '<div class="empty">No matching jobs in this view.</div>';
+        return;
+      }
+      root.innerHTML = `<div class="cards-grid">${items.map(j => {
+        const st = statusMap[j.id] || "New";
+        const due = isFollowUpDue(j.id);
+        const sCls = j.tier.includes("Tier 1") ? "s-t1" : "s-t2";
+        const cCls = due ? "card is-followup" : (st === "Skip" ? "card is-skip" : "card");
+        return `
+          <div class="${cCls}" onclick="openDrawer('${j.id}')">
+            <div class="card-top">
+              <div>
+                <div class="job-title">${j.title}</div>
+                <div class="job-co">${j.company}</div>
+              </div>
+              <div class="score-pill ${sCls}">${j.score}/10</div>
             </div>
-            <div class="badge ${badgeClass}">${j.score}/10</div>
-          </div>
-          <div class="meta">${j.location} • ${j.source} • ${j.date}</div>
-          <div class="summary">${j.summary}</div>
-          ${tipHtml}
-          <div class="actions">
-            <div class="left-actions">
-              <span class="jid">${j.id}</span>
-              <select class="status-select" onchange="updateStatus('${j.id}', this.value)">
+            <div class="meta">${j.city} • Posted ${j.date}</div>
+            <div class="summary">${j.summary}</div>
+            <div class="tag-row">
+              ${sourceBadge(j.source)}
+              <span class="tag">${st}</span>
+              <span class="tag">${j.id}</span>
+              ${due ? '<span class="tag due">Follow-Up Due</span>' : ''}
+            </div>
+            <div class="card-foot" onclick="event.stopPropagation()">
+              <select class="ctrl" onchange="updateStatus('${j.id}', this.value)">
                 <option value="New" ${st === "New" ? "selected" : ""}>New</option>
                 <option value="Saved" ${st === "Saved" ? "selected" : ""}>Saved</option>
                 <option value="Applied" ${st === "Applied" ? "selected" : ""}>Applied</option>
                 <option value="Skip" ${st === "Skip" ? "selected" : ""}>Skip</option>
               </select>
+              <div style="display:flex;gap:6px">
+                <a class="btn-hm" href="${j.hm_link}" target="_blank" rel="noopener">Find HM</a>
+                <a class="btn-apply" href="${j.link}" target="_blank" rel="noopener">Apply →</a>
+              </div>
             </div>
-            <a class="apply-btn" href="${j.link}" target="_blank" rel="noopener">Apply →</a>
           </div>
-        </div>
-      `;
-    }).join("");
+        `;
+      }).join("")}</div>`;
+      return;
+    }
+
+    if (activeView === "table") {
+      root.innerHTML = `
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Score</th><th>Role</th><th>Company</th><th>City</th><th>Source</th><th>Posted</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+              ${items.map(j => {
+                const st = statusMap[j.id] || "New";
+                const sCls = j.tier.includes("Tier 1") ? "s-t1" : "s-t2";
+                return `
+                  <tr onclick="openDrawer('${j.id}')">
+                    <td><span class="score-pill ${sCls}">${j.score}</span></td>
+                    <td style="font-weight:600">${j.title}</td>
+                    <td style="color:var(--accent);font-weight:600">${j.company}</td>
+                    <td>${j.city}</td>
+                    <td>${sourceBadge(j.source)}</td>
+                    <td>${j.date}</td>
+                    <td onclick="event.stopPropagation()">
+                      <select class="ctrl" onchange="updateStatus('${j.id}', this.value)">
+                        <option value="New" ${st === "New" ? "selected" : ""}>New</option>
+                        <option value="Saved" ${st === "Saved" ? "selected" : ""}>Saved</option>
+                        <option value="Applied" ${st === "Applied" ? "selected" : ""}>Applied</option>
+                        <option value="Skip" ${st === "Skip" ? "selected" : ""}>Skip</option>
+                      </select>
+                    </td>
+                  </tr>
+                `;
+              }).join("")}
+            </tbody>
+          </table>
+        </div>`;
+      return;
+    }
+
+    // Kanban View
+    const cols = ["New", "Saved", "Applied", "Skip"];
+    root.innerHTML = `<div class="kanban">${cols.map(col => {
+      const colItems = items.filter(j => (statusMap[j.id] || "New") === col);
+      return `
+        <div class="kcol" data-col="${col}" ondragover="event.preventDefault()" ondrop="onDrop(event, '${col}')">
+          <div class="kcol-head"><span>${col}</span><span>${colItems.length}</span></div>
+          ${colItems.map(j => `
+            <div class="kcard" draggable="true" ondragstart="event.dataTransfer.setData('text/plain', '${j.id}')" onclick="openDrawer('${j.id}')">
+              <div class="job-title">${j.title}</div>
+              <div class="job-co">${j.company}</div>
+              <div class="tag-row" style="margin-top:6px">
+                ${sourceBadge(j.source)}
+                <span class="tag">${j.score}/10 • ${j.city}</span>
+              </div>
+            </div>
+          `).join("")}
+        </div>`;
+    }).join("")}</div>`;
   }
 
-  document.getElementById("search").addEventListener("input", render);
+  function onDrop(e, newStatus) {
+    e.preventDefault();
+    const jobId = e.dataTransfer.getData("text/plain");
+    if (jobId) updateStatus(jobId, newStatus);
+  }
+
+  function openDrawer(jobId) {
+    selectedJob = JOBS.find(j => j.id === jobId);
+    if (!selectedJob) return;
+    const st = statusMap[jobId] || "New";
+    document.getElementById("dTitle").textContent = selectedJob.title;
+    document.getElementById("dCo").textContent = selectedJob.company;
+    document.getElementById("dMeta").innerHTML = `${sourceBadge(selectedJob.source)} <span>${selectedJob.location} • Posted ${selectedJob.date} • ${selectedJob.id}</span>`;
+    document.getElementById("dStatus").value = st;
+    document.getElementById("dHm").href = selectedJob.hm_link;
+    document.getElementById("dApply").href = selectedJob.link;
+    document.getElementById("dSummary").textContent = selectedJob.summary || "No summary available.";
+
+    const hasTip = selectedJob.tip && selectedJob.tip !== "Skip";
+    document.getElementById("dTipBox").style.display = hasTip ? "block" : "none";
+    document.getElementById("dTip").textContent = selectedJob.tip;
+
+    document.getElementById("dGapBox").style.display = selectedJob.gaps ? "block" : "none";
+    document.getElementById("dGaps").textContent = selectedJob.gaps;
+
+    const dm = `Hi [Name],\n\nI noticed the ${selectedJob.title} opening at ${selectedJob.company} and wanted to reach out directly. I'm a Chartered Accountant (May 2025) currently in FP&A at Infosys supporting a $2Bn+ portfolio (margin, RPP, DSO, and automated reporting workflows that cut turnaround time by 50%).\n\nWould love to connect if this aligns with what your team is looking for!\n\nBest,\nRahul Lavti`;
+    document.getElementById("dDm").value = dm;
+
+    document.getElementById("backdrop").classList.add("open");
+    document.getElementById("drawer").classList.add("open");
+  }
+
+  function closeDrawer() {
+    document.getElementById("backdrop").classList.remove("open");
+    document.getElementById("drawer").classList.remove("open");
+  }
+
+  function copyDM() {
+    const txt = document.getElementById("dDm").value;
+    navigator.clipboard.writeText(txt).then(() => {
+      const btn = document.getElementById("copyDmBtn");
+      btn.textContent = "Copied!";
+      setTimeout(() => btn.textContent = "Copy DM", 1400);
+    });
+  }
+
+  function exportCSV() {
+    const items = getFiltered();
+    const header = ["Job ID","Score","Tier","Title","Company","City","Source","Posted","Status","Apply Link"];
+    const rows = items.map(j => [
+      j.id, j.score, j.tier, j.title, j.company, j.city, j.source, j.date,
+      statusMap[j.id] || "New", j.link
+    ].map(v => `"${String(v || "").replace(/"/g, '""')}"`).join(","));
+    const blob = new Blob([[header.join(","), ...rows].join("\n")], { type: "text/csv;charset=utf-8;" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "fpa_jobs_export.csv";
+    a.click();
+  }
+
+  function renderAll() {
+    renderCharts();
+    renderContent();
+  }
+
+  document.getElementById("dStatus").addEventListener("change", (e) => {
+    if (selectedJob) updateStatus(selectedJob.id, e.target.value);
+  });
+  ["search", "cityFilter", "sourceFilter", "sortBy"].forEach(id => {
+    document.getElementById(id).addEventListener("input", renderContent);
+    document.getElementById(id).addEventListener("change", renderContent);
+  });
   document.querySelectorAll(".pill").forEach(btn => {
     btn.addEventListener("click", () => {
       document.querySelectorAll(".pill").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
       activeFilter = btn.dataset.filter;
-      render();
+      renderContent();
+    });
+  });
+  document.querySelectorAll(".vbtn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".vbtn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      activeView = btn.dataset.view;
+      renderContent();
     });
   });
 

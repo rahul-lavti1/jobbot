@@ -91,9 +91,11 @@ ALLOWED_HUBS = [
     "bhopal", "lucknow", "remote", "india",
 ]
 EXCLUDED_TITLE_WORDS = [
-    "intern", "internship", "trainee", "articleship", "vp", "vice president",
-    "director", "head of", "cfo", "bpo", "voice", "senior manager",
-    "general manager", "principal", "staff ", "lead ",
+    "intern", "internship", "trainee", "articleship",
+    "vp", "vice president", "avp", "assistant vice president",
+    "director", "head of", "cfo", "chief financial",
+    "bpo", "voice", "senior manager", "sr. manager", "sr manager",
+    "general manager", "dgm", "agm", "principal", "staff ", "lead ",
 ]
 
 # Regex to detect experience requirements strictly above 3 years (e.g. "4+ years", "5-8 yrs", "min 4 yrs")
@@ -108,6 +110,10 @@ UNDER_EXP_PATTERN = re.compile(
 )
 
 OUTPUT_FILE = "jobs.xlsx"
+
+
+def norm_key(text: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "", str(text or "").lower())
 
 
 def make_job_id(url: str) -> str:
@@ -167,7 +173,7 @@ def extract_company_from_url(url: str) -> str:
 
 
 def fetch_page(keywords, location="India", start=0, retries=2):
-    """Fetches LinkedIn guest search HTML with retry backoff for HTTP 429."""
+    """Fetches LinkedIn guest search HTML with retry backoff for HTTP 429 & transient errors."""
     f_tpr = "r86400" if MAX_JOB_AGE_DAYS <= 1 else "r604800"
     params = {
         "keywords": keywords,
@@ -189,6 +195,11 @@ def fetch_page(keywords, location="India", start=0, retries=2):
             print(f"  [!] Skipped '{keywords}' (status {resp.status_code})")
             return ""
         except Exception as e:
+            if attempt < retries:
+                wait = random.uniform(3.0, 6.0)
+                print(f"  [~] Transient error on '{keywords}' ({e}), retrying in {wait:.1f}s...")
+                time.sleep(wait)
+                continue
             print(f"  [!] Request error for '{keywords}': {e}")
             return ""
     return ""
@@ -241,6 +252,7 @@ def fetch_jobspy_portals():
 
     portal_jobs = []
     hours_old = MAX_JOB_AGE_DAYS * 24
+    today_str = datetime.now().strftime("%Y-%m-%d")
     print(f"\nStarting multi-portal scrape (Naukri, Indeed, Glassdoor | past {hours_old}h)...")
 
     for query in PORTAL_QUERIES:
@@ -261,7 +273,8 @@ def fetch_jobspy_portals():
                 location = str(row.get("location", "India")).strip()
                 url = str(row.get("job_url", "")).strip().split("?")[0]
                 site = str(row.get("site", "Portal")).title()
-                posted_date = str(row.get("date_posted", "") or datetime.now().strftime("%Y-%m-%d"))
+                raw_date = row.get("date_posted")
+                posted_date = str(raw_date)[:10] if pd.notna(raw_date) and str(raw_date).strip() else today_str
                 desc = str(row.get("description", "") or "")
 
                 if not title or not url or not is_valid_job(title, location, desc):
@@ -269,14 +282,14 @@ def fetch_jobspy_portals():
 
                 portal_jobs.append({
                     "Job ID": make_job_id(url),
-                    "Date Fetched": datetime.now().strftime("%Y-%m-%d"),
+                    "Date Fetched": today_str,
                     "Status": "New",
                     "Source": site,
                     "Search Query": query,
                     "Job Title": title,
                     "Company": company,
                     "Location": location,
-                    "Posted Date": posted_date[:10],
+                    "Posted Date": posted_date,
                     "Apply Link": url,
                 })
                 kept += 1
@@ -296,6 +309,7 @@ def fetch_open_web_jobs():
 
     web_jobs = []
     timelimit = "d" if MAX_JOB_AGE_DAYS <= 1 else "w"
+    today_str = datetime.now().strftime("%Y-%m-%d")
     print("\nSearching open web & Indian startups (Wellfound + ATS portals)...")
 
     with DDGS() as ddgs:
@@ -322,14 +336,14 @@ def fetch_open_web_jobs():
                     source_label = "Startup (Wellfound)" if "wellfound.com" in url.lower() else "Open Web (Career Page)"
                     web_jobs.append({
                         "Job ID": make_job_id(url),
-                        "Date Fetched": datetime.now().strftime("%Y-%m-%d"),
+                        "Date Fetched": today_str,
                         "Status": "New",
                         "Source": source_label,
                         "Search Query": query[:45],
                         "Job Title": title,
                         "Company": extract_company_from_url(url),
                         "Location": "India (Verify in JD)",
-                        "Posted Date": datetime.now().strftime("%Y-%m-%d"),
+                        "Posted Date": today_str,
                         "Apply Link": url,
                     })
                     count += 1
@@ -349,7 +363,6 @@ def prune_old_jobs(df: pd.DataFrame, max_age_days: int) -> tuple[pd.DataFrame, i
 
     cutoff = pd.Timestamp(datetime.now().date() - timedelta(days=max_age_days))
 
-    # Prefer Posted Date; fall back to Date Fetched if Posted Date is blank/invalid
     posted_dt = pd.to_datetime(df.get("Posted Date"), errors="coerce")
     fetched_dt = pd.to_datetime(df.get("Date Fetched"), errors="coerce")
     effective_dt = posted_dt.fillna(fetched_dt)
@@ -388,18 +401,17 @@ def main():
         print(f"\n[Auto-Clean] Removed {pruned_existing} expired jobs older than {MAX_JOB_AGE_DAYS} day(s) from {OUTPUT_FILE}.")
     except FileNotFoundError:
         existing_df = pd.DataFrame()
-        pruned_existing = 0
 
     if new_df.empty and existing_df.empty:
         print("\nNo fresh jobs found. Try again in a few minutes.")
         return
 
-    # Combine & deduplicate by Apply Link AND (Company, Job Title)
+    # Combine & deduplicate by Apply Link AND normalized (Company + Job Title)
     combined = pd.concat([existing_df, new_df], ignore_index=True)
     combined["_dedup_key"] = (
-        combined["Company"].astype(str).str.lower().str.strip()
+        combined["Company"].apply(norm_key)
         + "|"
-        + combined["Job Title"].astype(str).str.lower().str.strip()
+        + combined["Job Title"].apply(norm_key)
     )
     before_merge = len(existing_df)
     combined = combined.drop_duplicates(subset=["Apply Link"], keep="first")
@@ -407,7 +419,7 @@ def main():
     combined = combined.drop(columns=["_dedup_key"], errors="ignore")
 
     # Final freshness sweep before saving
-    combined, pruned_new = prune_old_jobs(combined, MAX_JOB_AGE_DAYS)
+    combined, _ = prune_old_jobs(combined, MAX_JOB_AGE_DAYS)
 
     # Ensure every row has a permanent, unique Job ID as the first column
     combined["Job ID"] = combined["Apply Link"].astype(str).apply(make_job_id)
